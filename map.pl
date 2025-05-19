@@ -109,6 +109,18 @@ place_coord(MapIn, [(X, Y)|T], MapOut, TileCount, Tiles, PickedTiles):-
     (RandomVal = PickedTiles -> NewTileCount is TileCount - 1; NewTileCount is TileCount),  
     place_coord(MapMid, T, MapOut, NewTileCount, Tiles, PickedTiles). 
 
+random_member(Item, List) :-
+    length(List, Len),
+    Len > 0,
+    random(0, Len, Index),
+    nth0(Index, List, Item).
+
+random_permutation([], []).
+random_permutation(List, [X|Rest]) :-
+    random_member(X, List),
+    delete(List, X, RestList),
+    random_permutation(RestList, Rest).
+
 print_map([]).
 print_map([Row|Rest]) :-
     print_row(Row), nl,
@@ -151,7 +163,7 @@ print_list([H|T]) :-
 start:-
     write('What is your name (input ends with.) : '),
     read(Name),
-    format('Hi '), write(Name), write('!'), nl,
+    write('Hi '), write(Name), write('!'), nl,
 
     gen_map(Map),
     gen_coord(Coords),
@@ -164,9 +176,9 @@ start:-
     place_coord(MapGrass, ShuffledPlayer, RandMap, 1, PlayerTile, 'P'),
     find_player(RandMap, PX, PY),
 
-    assert(curr_map(RandMap)),
-    assert(player_pos(PX, PY)),
-    assert(move_left(20)),  
+    assertz(curr_map(RandMap)),
+    assertz(player_pos(PX, PY)),
+    assertz(move_left(20)),  
 
     infomap,
 
