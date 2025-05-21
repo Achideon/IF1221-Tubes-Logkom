@@ -31,11 +31,16 @@ hp(snorlax, 70).
 hp(articuno, 60).
 hp(mewtwo, 250).
 
+drop_chance(common, 40).
+drop_chance(rare, 30).
+drop_chance(epic, 25).
+drop_chance(legendary, 20).
+
 /*Rules*/
 /*Map Utils*/
 row_empty([' . ', ' . ', ' . ', ' . ', ' . ', ' . ', ' . ', ' . ']). 
 grasstile([' # ']).
-playertile([' . ', ' P ', ' . ', ' . ', ' . ', ' . ', ' . ']).
+playertile([' . ', ' █ ', ' . ', ' . ', ' . ', ' . ', ' . ']).
 commontile([' C ']).
 
 /*Dynamic Variabes*/
@@ -166,7 +171,7 @@ print_row([H|T]) :-
 /*Turn Utils*/
 find_player(Map, X, Y):-
     nth1(X, Map, Row),
-    nth1(Y, Row, ' P ').
+    nth1(Y, Row, ' █ ').
 
 moveRight:- move(0, 1).
 moveLeft:- move(0, -1).
@@ -187,7 +192,7 @@ move(X, Y) :-
 
     set_cell(Map, Row, Col, CurrTile, NewMap),
     get_cell(Map, NewRow, NewCol, Val),
-    set_cell(NewMap, NewRow, NewCol, ' P ', MapOut),
+    set_cell(NewMap, NewRow, NewCol, ' █ ', MapOut),
     NewMovesLeft is MovesLeft - 1,
 
     retractall(player_pos(_, _)),
@@ -217,8 +222,21 @@ move(_, _) :-
 catch:-
     player_pos(X, Y),
     pokemon_tile(X, Y, Pokemon),
-    hp(Pokemon, HP),
-    insertPokemon([HP,Pokemon]).
+    pokemon(Pokemon, Rarity, _, _, _, _, _, _, _),
+    drop_chance(Rarity, DropRate),
+    random(0, 35, Pad),
+    CatchRate = DropRate + Pad,
+    (
+        CatchRate > 50 ->
+            hp(Pokemon, HP),
+            insertPokemon([HP,Pokemon]),
+            write('SUCCESS!, you captured '), write(Pokemon)
+
+        ; 
+            write('FAILED!, '), write(Pokemon), write(' ran away!')
+    ),
+    retract(pokemon_tile(X, Y, Pokemon)).
+    
 
 infomap :-
     curr_map(Map),
@@ -261,7 +279,7 @@ start:-
     commontile(CommonTile),
     place_tiles(Map, ShuffledCommon, MapCommon, 10, CommonTile, ' C ', []),  
     place_tiles(MapCommon, ShuffledGrass, MapGrass, 32, Grass, ' # ', SpawnList),
-    place_tiles(MapGrass, ShuffledPlayer, RandMap, 1, PlayerTile, ' P ', []),
+    place_tiles(MapGrass, ShuffledPlayer, RandMap, 1, PlayerTile, ' █ ', []),
     find_player(RandMap, PX, PY),
 
     assertz(curr_tile(' . ')),
