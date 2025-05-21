@@ -43,7 +43,7 @@ ascii_logo :-
     nl,
     write('                    G N U   V E R S I O N'), nl,
     nl,
-    write('                  ©1995-1998 GAME FREAK inc.'), nl, nl.
+    write('                  ©1995-1998 GAME FREAKY inc.'), nl, nl.
 
 
 
