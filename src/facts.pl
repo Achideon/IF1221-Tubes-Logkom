@@ -1,0 +1,126 @@
+==========
+FAKTA ====
+==========
+
+pokemon(Nama, Rarity, Tipe, LevelAwal, HP, Attack, Defence, EvolusiLevel, Evolusike).
+=================================================================
+pokemon(charmander, common, fire, 5, 35, 15, 10, 15, charmeleon).
+pokemon(squirtle, common, water, 5, 40, 12, 15, 15, wartortle).
+pokemon(pidgey, common, flying, 5, 30, 14, 10, 0, none).
+pokemon(charmeleon, common, fire, 16, 45, 16, 11, 0, none).
+pokemon(wartortle, common, water, 16, 50, 13, 16, 0, none).
+pokemon(pikachu, rare, electric, 5, 30, 16, 10, 0, none).
+pokemon(geodude, rare, rock, 5, 30, 20, 25, 0, none).
+pokemon(snorlax, epic, normal, 5, 70, 30, 20, 0, none).
+pokemon(articuno, legendary, ice, 5, 60, 28, 35, 0, none).
+pokemon(mewtwo, legendary, psychic, 20, 250, 300, 250, 0, none).
+
+skill(NamaSkill, Tipe, Power, Efek).
+=================================================================
+skill(tackle, normal, 35, none).
+skill(scratch, normal, 35, none).
+skill(ember, fire, 40, burn).
+skill(water_gun, water, 40, none).
+skill(gust, flying, 30, none).
+skill(fire_spin, fire, 35, burn2).
+skill(bubble, water, 30, atk_down).
+skill(thunder_shock, electric, 40, paralyze).
+skill(quick_attack, normal, 30, first).
+skill(rock_throw, rock, 50, none).
+skill(rest, normal, 0, heal_sleep).
+skill(ice_shard, ice, 40, first).
+skill(psychic_blast, psychic, 200, confuse).
+skill(mind_shock, psychic, 300, aoe).
+
+efektif(SkillType, TargetType, Modifier).
+=================================================================
+efektif(fire, ice, 1.5).
+efektif(fire, water, 0.5).
+efektif(fire, rock, 0.5).
+efektif(fire, fire, 0.5).
+efektif(water, fire, 1.5).
+efektif(water, rock, 1.5).
+efektif(water, electric, 0.5).
+efektif(water, water, 0.5).
+efektif(electric, water, 1.5).
+efektif(electric, flying, 1.5).
+efektif(electric, electric, 0.5).
+efektif(electric, rock, 0.5).
+efektif(flying, electric, 0.5).
+efektif(flying, rock, 0.5).
+efektif(flying, ice, 0.5).
+efektif(rock, fire, 1.5).
+efektif(rock, flying, 1.5).
+efektif(rock, ice, 1.5).
+efektif(rock, water, 0.5).
+efektif(rock, rock, 0.5).
+efektif(ice, flying, 1.5).
+efektif(ice, fire, 0.5).
+efektif(ice, rock, 0.5).
+efektif(ice, water, 0.5).
+efektif(ice, ice, 0.5).
+efektif(normal, rock, 0.5).
+
+
+
+exp_rarity(Rarity, BaseExpUp, BaseExpGain)
+=================================================================
+exp_rarity(common, 20, 10).
+exp_rarity(rare, 30, 20).
+exp_rarity(epic, 40, 30).
+exp_rarity(legendary, 50, 40).
+
+
+
+drop_chance(Rarity, BaseCatch, [item-rate,...])
+===================================================================
+drop_chance(common, 40, [pokeball-50, potion-30, super_potion-15, hyper_potion-5]).
+drop_chance(rare, 30, [pokeball-50, potion-30, super_potion-15, hyper_potion-5]).
+drop_chance(epic, 25, [pokeball-50, potion-30, super_potion-15, hyper_potion-5]).
+drop_chance(legendary, 20, [pokeball-50, potion-30, super_potion-15, hyper_potion-5]).
+
+
+
+==========
+Rules ====
+==========
+
+Evolusi
+===========================================
+can_evolve(Nama) :-
+    pokemon_instance(Nama, Level, _, _, _, _, _, _),
+    pokemon(Nama, _, _, _, _, _, _, EvolusiLevel, Evolusike),
+    EvolusiLevel > 0, Level >= EvolusiLevel.
+
+Naik Level
+===========================================
+naik_level(Nama) :-
+    retract(pokemon_instance(Nama, Lvl, Exp, HP, ATK, DEF, S1, S2)),
+    NewLvl is Lvl + 1,
+    NewHP is HP + 2,
+    NewATK is ATK + 1,
+    NewDEF is DEF + 1,
+    assertz(pokemon_instance(Name, NewLvl, Exp, NewHP, NewATK, NewDEF, S1, S2)).
+
+Damage
+===========================================
+damage(Power, ATK, DEF, Modifier, Result) :-
+    Result is (Power * ATK / DEF * 0.2) * Modifier.
+
+Modifier Tipe
+===========================================
+modifier_tipe(T1, T2, M) :- efektif(T1, T2, M), !.
+modifier_tipe(_, _, 1).
+
+EXP butuh naik
+===========================================
+exp_naik(Rarity, Level, Exp) :- exp_rarity(Rarity, Base, _), Exp is Base * Level.
+exp_diberikan(Rarity, Level, Exp) :- exp_rarity(Rarity, _, Base), Exp is Base + Level * 2.
+
+showmap :- 
+showbag :- 
+move :- 
+interact :- 
+next_turn :-
+attack :-
+defend :-

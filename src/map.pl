@@ -1,5 +1,6 @@
 
 /*================== MAP =================*/
+:- include(facts.pl).
 
 /*Facts*/
 pokemons([pikachu, geodude, snorlax, articuno]).
@@ -22,6 +23,7 @@ commontile([' C ']).
 :- dynamic(player_pos/2).
 :- dynamic(move_left/1).
 :- dynamic(spawn_list/1).
+:- dynamic(pokemon_to_fight/2).
 
 gen_map(Map):-
     row_empty(R1),
@@ -166,6 +168,14 @@ move(X, Y) :-
     assertz(curr_map(MapOut)),
     assertz(move_left(NewMovesLeft)),
     assertz(curr_tile(Val)),
+
+    (
+        curr_tile = ' # ',
+        pokemon_tile(NewRow, NewCol, PokemonToFight) ->
+            pokemon(PokemonToFight, _, _, _, HP, _, _, _, _,).
+            % battle(PokemonToFight, HP).
+    )
+
     infomap.
 move(_, _) :-
     infomap,
