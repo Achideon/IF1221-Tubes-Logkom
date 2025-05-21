@@ -5,7 +5,7 @@ SRC_DIR = src
 DOC_DIR = doc
 
 # File sumber
-SRC_FILES = $(SRC_DIR)/main.pl $(SRC_DIR)/map.pl $(SRC_DIR)/facts.pl $(SRC_DIR)/inventory.pl
+SRC_FILES = $(SRC_DIR)/main.pl $(SRC_DIR)/map.pl $(SRC_DIR)/facts.pl 
 
 # Command untuk menjalankan program
 run:
