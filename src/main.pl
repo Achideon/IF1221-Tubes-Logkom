@@ -1,7 +1,4 @@
 :- dynamic(game_started/0).
-
-
-
 :- include('map.pl').
 :- include('facts.pl').
 :- include('inventory.pl').
@@ -13,7 +10,11 @@ start_game :-
     ascii_logo,
     \+ game_started,
     assertz(game_started),
-    start,
+    start,  
+    nl, write('STARTER POKEMONS!'), nl,
+    commons(CommonPokemons),
+    print_list(CommonPokemons),
+    write('Select your first starter Pokemon! (input ends with.) : '),
     read(Starter1),
     commons(CommonList),
     member(Starter1, CommonList),
@@ -42,7 +43,7 @@ ascii_logo :-
     nl,
     write('                    G N U   V E R S I O N'), nl,
     nl,
-    write('                   ©1995-1998 GAME FREAK inc.'), nl, nl.
+    write('                  ©1995-1998 GAME FREAK inc.'), nl, nl.
 
 
 

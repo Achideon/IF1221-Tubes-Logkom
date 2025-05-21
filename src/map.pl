@@ -89,8 +89,8 @@ place_tiles(MapIn, [(X, Y)|T], MapOut, TileCount, Tiles, PickedTiles, []) :-
         RandomVal = ' C ' ->
             commons(CommonList),
             random_member(CommonPokemon, CommonList),
-            assertz(pokemon_tile(X, Y, CommonPokemon)),
-            write('Placed Pokemon at ('), write(X), write(','), write(Y), write('): '), write(CommonPokemon), nl
+            assertz(pokemon_tile(X, Y, CommonPokemon))
+            % write('Placed Pokemon at ('), write(X), write(','), write(Y), write('): '), write(CommonPokemon), nl
         ; true
     ),
     set_cell(MapIn, X, Y, RandomVal, MapMid),
@@ -101,8 +101,8 @@ place_tiles(MapIn, [(X, Y)|T], MapOut, TileCount, Tiles, PickedTiles, [Poke|Rest
     (
         PickedTiles = ' # ',
         RandomVal = ' # ' ->
-            assertz(pokemon_tile(X, Y, Poke)),
-            write('Placed Pokemon at ('), write(X), write(','), write(Y), write('): '), write(Poke), nl
+            assertz(pokemon_tile(X, Y, Poke))
+            % write('Placed Pokemon at ('), write(X), write(','), write(Y), write('): '), write(Poke), nl
         ; true
     ),
     set_cell(MapIn, X, Y, RandomVal, MapMid),
@@ -246,7 +246,7 @@ start:-
     write('What is your name (input ends with.) : '),
     read(Name),
     write('Hi '), write(Name), write('!'), nl,
-
+    write('Welcome to POKEMON!'), nl,
     gen_map(Map),
     gen_coord(Coords),
     gen_pokemon(Coords),
@@ -269,11 +269,5 @@ start:-
     assertz(player_pos(PX, PY)),
     assertz(move_left(20)),  
 
-    infomap,
-
-    nl, write('STARTER POKEMONS!'), nl,
-    commons(CommonPokemons),
-    print_list(CommonPokemons),
-    write('Select your first starter Pokemon! (input ends with.) : ').
-
+    infomap.
 
