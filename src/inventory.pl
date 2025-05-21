@@ -16,7 +16,7 @@ remove([X|Y],Count,Z,[X|W]) :-
 count([H|T],Count,Count):-
     T==[],!.
 count([H|T],Count,X):-
-    T=\=[],
+    T\==[],
     Count1 is Count+1,
     count(T,Count1,X).
 jumlahElemen(X):-
@@ -25,10 +25,10 @@ insertPokemon(X):-
     insert([pokeball|X]).
 insert(X):-
     inv(L),
-    count(L) > 40,write('mana bisa le'),!.
+    count(L,1,Z),Z > 40,write('mana bisa le'),!.
 insert(X):-
     inv(L),
-    count(L) < 41,
+    count(L,1,Z),Z < 41,
     append(L,[X],L1),
     retract(inv(L)),
     assertz(inv(L1)).

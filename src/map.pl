@@ -1,6 +1,6 @@
 
 /*================== MAP =================*/
-:- include(facts.pl).
+:- include('inventory.pl').
 
 /*Facts*/
 pokemons([pikachu, geodude, snorlax, articuno]).
@@ -8,6 +8,28 @@ commons([charmander, squirtle, pidgey]).
 rares([pikachu, geodude]).
 epics([snorlax]).
 legendary([articuno]).
+
+pokemon(charmander, common, fire, 5, 35, 15, 10, 15, charmeleon).
+pokemon(squirtle, common, water, 5, 40, 12, 15, 15, wartortle).
+pokemon(pidgey, common, flying, 5, 30, 14, 10, 0, none).
+pokemon(charmeleon, common, fire, 16, 45, 16, 11, 0, none).
+pokemon(wartortle, common, water, 16, 50, 13, 16, 0, none).
+pokemon(pikachu, rare, electric, 5, 30, 16, 10, 0, none).
+pokemon(geodude, rare, rock, 5, 30, 20, 25, 0, none).
+pokemon(snorlax, epic, normal, 5, 70, 30, 20, 0, none).
+pokemon(articuno, legendary, ice, 5, 60, 28, 35, 0, none).
+pokemon(mewtwo, legendary, psychic, 20, 250, 300, 250, 0, none).
+
+hp(charmander, 35).
+hp(squirtle, 40).
+hp(pidgey, 30).
+hp(charmeleon, 45).
+hp(wartortle, 50).
+hp(pikachu, 30).
+hp(geodude, 30).
+hp(snorlax, 70).
+hp(articuno, 60).
+hp(mewtwo, 250).
 
 /*Rules*/
 /*Map Utils*/
@@ -53,6 +75,8 @@ replace([H|T], I, X, [H|R]) :-
 
 gen_coord(Coords) :-
     findall((X, Y), (between(1, 8, X), between(1, 8, Y)), Coords).
+gen_pokemon([(X, Y)|T]):-
+    assertz(pokemon_tile(X, Y, '_')).
 
 place_tiles(Map, [], Map, _, _, _, []).
 place_tiles(MapIn, _, MapOut, TileCount, _, _, []) :- 
@@ -79,7 +103,7 @@ place_tiles(MapIn, [(X, Y)|T], MapOut, TileCount, Tiles, PickedTiles, [Poke|Rest
         RandomVal = ' # ' ->
             assertz(pokemon_tile(X, Y, Poke)),
             write('Placed Pokemon at ('), write(X), write(','), write(Y), write('): '), write(Poke), nl
-    ;   true
+        ; true
     ),
     set_cell(MapIn, X, Y, RandomVal, MapMid),
     (RandomVal = PickedTiles -> NewTileCount is TileCount - 1 ; NewTileCount is TileCount),
@@ -106,6 +130,11 @@ random_member(Item, List) :-
     random(0, Len, Index),
     nth0(Index, List, Item).
 
+choose_options:-
+    write('- Battle!'), nl,
+    write('- Catch (Chance)'), nl,
+    write('- Run'), nl.
+
 show_all_pokemon_tiles :-
     findall((X,Y,P), pokemon_tile(X,Y,P), List),
     print_list(List).
@@ -122,14 +151,16 @@ print_map(Map) :-
 print_map([], _).
 print_map([Row|Rest], Count) :-
     print_divider,
+    print_col,
     write(Count), write(' |'),
     print_row(Row), nl,
+    print_col,
     NewCount is Count + 1,
     print_map(Rest, NewCount).
 
 print_row([]).
 print_row([H|T]) :-
-    write(H), write('|'), write(''),
+    write('  '), write(H), write('  |'),
     print_row(T).
 
 /*Turn Utils*/
@@ -168,18 +199,26 @@ move(X, Y) :-
     assertz(curr_map(MapOut)),
     assertz(move_left(NewMovesLeft)),
     assertz(curr_tile(Val)),
-
+    infomap,
     (
-        curr_tile = ' # ',
-        pokemon_tile(NewRow, NewCol, PokemonToFight) ->
-            pokemon(PokemonToFight, _, _, _, HP, _, _, _, _,).
-            % battle(PokemonToFight, HP).
-    )
-
-    infomap.
+    pokemon_tile(NewRow, NewCol, PokemonToFight) ->
+    (
+        PokemonToFight \= '_' ->
+        hp(PokemonToFight, HP),
+        write('You encountered a wild '), write(PokemonToFight), write(' with '), write(HP), write(' HP!'), nl,
+        choose_options
+        ; true
+    ); true
+    ).
 move(_, _) :-
     infomap,
     write('Cannot move in that direction!'), nl.
+
+catch:-
+    player_pos(X, Y),
+    pokemon_tile(X, Y, Pokemon),
+    hp(Pokemon, HP),
+    insertPokemon([HP,Pokemon]).
 
 infomap :-
     curr_map(Map),
@@ -187,14 +226,16 @@ infomap :-
     move_left(MovesLeft),
     print_divider,
     % write('You are now at '), write((Row, Col)), write('!'), nl,
-    write('    You have '), write(MovesLeft), write(' moves remaining!'), nl,
-    write('    1   2   3   4   5   6   7   8'), nl,
+    write('You have '), write(MovesLeft), write(' moves remaining!'), nl,
+    write('  |   1   |   2   |   3   |   4   |   5   |   6   |   7   |   8   |'), nl,
     print_map(Map),
     print_divider.
 
 /*QOL utils*/
 print_divider:-
-    write('----------------------------------'), nl.
+    write('------------------------------------------------------------------'), nl.
+print_col:-
+    write('  |       |       |       |       |       |       |       |       |'), nl.
 
 print_list([]).
 print_list([H|T]) :-
@@ -208,6 +249,7 @@ start:-
 
     gen_map(Map),
     gen_coord(Coords),
+    gen_pokemon(Coords),
     random_order(Coords, ShuffledGrass),  
     random_order(Coords, ShuffledPlayer),
     random_order(Coords, ShuffledCommon),
