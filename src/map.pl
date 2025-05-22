@@ -218,7 +218,7 @@ move(X, Y) :-
     (
         PokemonToFight \= '_' ->
         hp(PokemonToFight, HP),
-        write('You encountered a wild '), write(PokemonToFight), write(' with '), write(HP), write(' HP!'), nl,
+        write('You encountered a wild '), write(PokemonToFight), write('!'), nl,
         choose_options,
         retractall(encountered(_)),
         assertz(encountered(true))
@@ -242,6 +242,22 @@ move(_, _) :-
         ; write('Cannot move in that direction!'), nl
     ).
 
+battle:-
+    player_pos(X, Y),
+    pokemon_tile(X, Y, Pokemon),
+    random(1, 15, Pokelvl),
+        pokemon(Pokemon, _, _, _, HP, ATK, DEF, LVLEVO, EVO),
+        NewATK is ATK + (1 * (Pokelvl - 1)),
+        NewHP is HP + (2 * (Pokelvl - 1)),
+        NewDEF is DEF + (1 * (Pokelvl - 1)),
+        (
+            (Pokelvl > LVLEVO, EVO \= none) ->
+                NewPokeName = EVO
+            ;   NewPokeName = Pokemon
+        ),
+    write('Entered a battle with '), write(Pokemon), write('!').
+    % pass in (NewHP, NewATK, NewDEF, Pokelvl, Pokemon)
+
 catch:-
     player_pos(X, Y),
     pokemon_tile(X, Y, Pokemon),
@@ -251,9 +267,18 @@ catch:-
     CatchRate = DropRate + Pad,
     (
         CatchRate > 50 ->
-            hp(Pokemon, HP),
-            insertPokemon([HP,Pokemon]),
-            write('SUCCESS!, you captured '), write(Pokemon)
+            random(1, 15, Pokelvl),
+            pokemon(Pokemon, _, _, _, HP, ATK, DEF, LVLEVO, EVO),
+            NewATK is ATK + (1 * (Pokelvl - 1)),
+            NewHP is HP + (2 * (Pokelvl - 1)),
+            NewDEF is DEF + (1 * (Pokelvl - 1)),
+            (
+                (Pokelvl > LVLEVO, EVO \= none) ->
+                    NewPokeName = EVO
+                ;   NewPokeName = Pokemon
+            ),
+            insertPokemon([NewHP, Pokemon]),
+            write('SUCCESS!, you captured '), write(Pokemon), write(' LVL: '), write(Pokelvl), nl
         ; 
             write('FAILED!, '), write(Pokemon), write(' ran away!')
     ),
@@ -267,7 +292,8 @@ catch:-
     retract(pokemon_tile(X, Y, Pokemon)),
     retractall(encountered(_)),
     assertz(encountered(false)).
-
+catch:-
+    write('There is no pokemon to catch here!').
 run:-
     player_pos(X, Y),
     pokemon_tile(X, Y, Pokemon),
@@ -281,6 +307,8 @@ run:-
     retract(pokemon_tile(X, Y, Pokemon)),
     retractall(encountered(_)),
     assertz(encountered(false)).
+run:-
+    write('run?, from what?').
 
 infomap :-
     curr_map(Map),
