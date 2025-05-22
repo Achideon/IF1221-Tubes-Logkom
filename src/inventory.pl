@@ -38,6 +38,45 @@ del(Idx):-
     retract(inv(L)),
     assertz(inv(X)).
 
+heal_partial :-
+    inv(L),
+    player_pos(X, Y),
+    heal_all(L, partial, LHealed),
+    retract(inv(L)),
+    assertz(inv(LHealed)),
+    write('All Pokemon healed by 20% of their max HP.'), nl.
+
+heal :-
+    inv(L),
+    player_pos(X, Y),
+    curr_tile(Tile),
+    ( 
+        Tile = ' H ' ->
+            Mode = full
+        ;   
+            write('You can\'t heal outside the PokeCenter!'),
+            fail
+    ),
+    heal_all(L, Mode, LHealed),
+    retract(inv(L)),
+    assertz(inv(LHealed)),
+    write('All Pokemon healed to max HP at PokeCenter!'), nl.
+
+heal_all([], _, []).
+heal_all([pokemonItem(pokeball, HP, Poke) | Rest], Mode, [pokemonItem(pokeball, NewHP, Poke) | RestHealed]) :-
+    hp(Poke, MaxHP),
+    ( 
+        Mode = full ->
+            NewHP = MaxHP
+        ; Mode = partial ->
+            TempHP is HP + round(0.2 * MaxHP),
+            NewHP is min(TempHP, MaxHP)
+    ),
+    heal_all(Rest, Mode, RestHealed).
+heal_all([Other | Rest], Mode, [Other | RestHealed]) :- 
+    heal_all(Rest, Mode, RestHealed).
+
+
 elmt([H|T],Count,Idx,Res):-
     Idx =:= Count,
     Res = H.

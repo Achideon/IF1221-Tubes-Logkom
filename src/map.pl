@@ -42,6 +42,7 @@ row_empty([' . ', ' . ', ' . ', ' . ', ' . ', ' . ', ' . ', ' . ']).
 grasstile([' # ']).
 playertile([' . ', ' █ ', ' . ', ' . ', ' . ', ' . ', ' . ']).
 commontile([' C ']).
+poke_center([' H ']).
 
 /*Dynamic Variabes*/
 :- dynamic(curr_map/1).
@@ -51,6 +52,7 @@ commontile([' C ']).
 :- dynamic(move_left/1).
 :- dynamic(spawn_list/1).
 :- dynamic(pokemon_to_fight/2).
+:- dynamic(encountered/1).
 
 gen_map(Map):-
     row_empty(R1),
@@ -155,10 +157,10 @@ print_map(Map) :-
 
 print_map([], _).
 print_map([Row|Rest], Count) :-
-    print_divider,
+    print_divider_map,
     print_col,
-    write(Count), write(' |'),
-    print_row(Row), nl,
+    write('║ '), write(Count), write(' |'),
+    print_row(Row), write(' ║'), nl,
     print_col,
     NewCount is Count + 1,
     print_map(Rest, NewCount).
@@ -183,7 +185,12 @@ move(X, Y) :-
     player_pos(Row, Col),
     curr_map(Map),
     curr_tile(CurrTile),
-
+    encountered(State),
+    (
+        State = true ->
+            fail
+        ; true
+    ),
     NewRow is Row + X,
     NewCol is Col + Y,
 
@@ -205,19 +212,35 @@ move(X, Y) :-
     assertz(move_left(NewMovesLeft)),
     assertz(curr_tile(Val)),
     infomap,
+    heal_partial,
     (
     pokemon_tile(NewRow, NewCol, PokemonToFight) ->
     (
         PokemonToFight \= '_' ->
         hp(PokemonToFight, HP),
         write('You encountered a wild '), write(PokemonToFight), write(' with '), write(HP), write(' HP!'), nl,
-        choose_options
+        choose_options,
+        retractall(encountered(_)),
+        assertz(encountered(true))
         ; true
     ); true
+    ),
+    curr_tile(NewTile),
+    (
+        NewTile = ' H ' ->
+            write('You have arrived at the PokeCenter!'), nl,
+            write('You can use heal here!')
+        ;   true
     ).
 move(_, _) :-
+    encountered(State),
     infomap,
-    write('Cannot move in that direction!'), nl.
+    (
+        State = true ->
+             write('You are encountering a pokemon, you can\'t move!'), nl,
+             choose_options
+        ; write('Cannot move in that direction!'), nl
+    ).
 
 catch:-
     player_pos(X, Y),
@@ -231,12 +254,33 @@ catch:-
             hp(Pokemon, HP),
             insertPokemon([HP,Pokemon]),
             write('SUCCESS!, you captured '), write(Pokemon)
-
         ; 
             write('FAILED!, '), write(Pokemon), write(' ran away!')
     ),
-    retract(pokemon_tile(X, Y, Pokemon)).
-    
+    curr_tile(CurrTile),
+    (
+        CurrTile = ' C '->
+            retract(curr_tile(CurrTile)),
+            assertz(curr_tile(' . '))
+        ; true
+    ),
+    retract(pokemon_tile(X, Y, Pokemon)),
+    retractall(encountered(_)),
+    assertz(encountered(false)).
+
+run:-
+    player_pos(X, Y),
+    pokemon_tile(X, Y, Pokemon),
+    (
+        CurrTile = ' C '->
+            retract(curr_tile(CurrTile)),
+            assertz(curr_tile(' . '))
+        ; true
+    ),
+    write('You ran, so did '), write(Pokemon), write('!'), nl,
+    retract(pokemon_tile(X, Y, Pokemon)),
+    retractall(encountered(_)),
+    assertz(encountered(false)).
 
 infomap :-
     curr_map(Map),
@@ -245,15 +289,18 @@ infomap :-
     print_divider,
     % write('You are now at '), write((Row, Col)), write('!'), nl,
     write('You have '), write(MovesLeft), write(' moves remaining!'), nl,
-    write('  |   1   |   2   |   3   |   4   |   5   |   6   |   7   |   8   |'), nl,
+    write('╔═════════════════════════════════════════════════════════════════════╗'), nl,
+    write('║   |   1   |   2   |   3   |   4   |   5   |   6   |   7   |   8   | ║'), nl,
     print_map(Map),
-    print_divider.
-
+    write('║   |---------------------------------------------------------------| ║'), nl,
+    write('╚═════════════════════════════════════════════════════════════════════╝'), nl.
 /*QOL utils*/
 print_divider:-
     write('------------------------------------------------------------------'), nl.
+print_divider_map:-
+    write('║   |---------------------------------------------------------------| ║'), nl.
 print_col:-
-    write('  |       |       |       |       |       |       |       |       |'), nl.
+    write('║   |       |       |       |       |       |       |       |       | ║'), nl.
 
 print_list([]).
 print_list([H|T]) :-
@@ -271,15 +318,19 @@ start:-
     random_order(Coords, ShuffledGrass),  
     random_order(Coords, ShuffledPlayer),
     random_order(Coords, ShuffledCommon),
+    random_order(Coords, ShuffledPokeCenter),
     gen_spawn_list(SpawnList),
+    assertz(encountered(false)),
     assertz(spawn_list(SpawnList)),
 
     grasstile(Grass),
     playertile(PlayerTile),
     commontile(CommonTile),
+    poke_center(PokeCenterTile),
     place_tiles(Map, ShuffledCommon, MapCommon, 10, CommonTile, ' C ', []),  
     place_tiles(MapCommon, ShuffledGrass, MapGrass, 32, Grass, ' # ', SpawnList),
-    place_tiles(MapGrass, ShuffledPlayer, RandMap, 1, PlayerTile, ' █ ', []),
+    place_tiles(MapGrass, ShuffledPokeCenter, MapPokeCenter, 1, PokeCenterTile, ' H ', []),
+    place_tiles(MapPokeCenter, ShuffledPlayer, RandMap, 1, PlayerTile, ' █ ', []),
     find_player(RandMap, PX, PY),
 
     assertz(curr_tile(' . ')),
