@@ -4,16 +4,17 @@
 
 % pokemon(Nama, Rarity, Tipe, LevelAwal, HP, Attack, Defence, EvolusiLevel, Evolusike).
 % =================================================================
-pokemon(charmander, common, fire, 5, 35, 15, 10, 15, charmeleon).
-pokemon(squirtle, common, water, 5, 40, 12, 15, 15, wartortle).
-pokemon(pidgey, common, flying, 5, 30, 14, 10, 0, none).
-pokemon(charmeleon, common, fire, 16, 45, 16, 11, 0, none).
-pokemon(wartortle, common, water, 16, 50, 13, 16, 0, none).
-pokemon(pikachu, rare, electric, 5, 30, 16, 10, 0, none).
-pokemon(geodude, rare, rock, 5, 30, 20, 25, 0, none).
-pokemon(snorlax, epic, normal, 5, 70, 30, 20, 0, none).
-pokemon(articuno, legendary, ice, 5, 60, 28, 35, 0, none).
-pokemon(mewtwo, legendary, psychic, 20, 250, 300, 250, 0, none).
+pokemon(charmander, common, fire, 5, 35, 15, 10, 15, charmeleon, scratch, ember).
+pokemon(squirtle, common, water, 5, 40, 12, 15, 15, wartortle, tackle, water_gun).
+pokemon(pidgey, common, flying, 5, 30, 14, 10, 0, none, tackle, gust).
+pokemon(charmeleon, common, fire, 16, 45, 16, 11, 0, none, ember, fire_spin).
+pokemon(wartortle, common, water, 16, 50, 13, 16, 0, none, water_gun, bubble).
+pokemon(pikachu, rare, electric, 5, 30, 16, 10, 0, none, thunder_shock, quick_attack).
+pokemon(geodude, rare, rock, 5, 30, 20, 25, 0, none, tackle, rock_throw).
+pokemon(snorlax, epic, normal, 5, 70, 30, 20, 0, none, tackle, rest).
+pokemon(articuno, legendary, ice, 5, 60, 28, 35, 0, none, gust, ice_shard).
+pokemon(mewtwo, legendary, psychic, 20, 250, 300, 250, 0, none, psychic_blast, mind_shock).
+
 
 % skill(NamaSkill, Tipe, Power, Efek).
 % =================================================================
@@ -125,14 +126,14 @@ exp_diberikan(Rarity, Level, Exp) :- exp_rarity(Rarity, _, Base), Exp is Base + 
 
 startbattle(Ourpokemon, EnemyMon) :-
     assertz(battle_state(Ourpokemon, EnemyMon)),
-    (pokemon_instance(Ourpokemon, _, _, HP1, _, _, _, _) -> true ; pokemon_instance(Ourpokemon, _, _, HP1, _, _, _, _)),
-    (pokemon_instance(EnemyMon, _, _, HP2, _, _, _, _) -> true ; pokemon_instance(EnemyMon, _, _, HP2, _, _, _, _)),
+    pokemon(Ourpokemon, _, _, _, HP1, _, _, _, _, _, _),
+    pokemon(EnemyMon, _, _, _, HP2, _, _, _, _, _, _),
     assertz(battle_hp(Ourpokemon, HP1)),
     assertz(battle_hp(EnemyMon, HP2)),
-    assertz(battle_status(battle_status(Ourpokemon, true))),
-    write('SENTOKASIHIIIIIIII!!!!!!!!!'),nl, nl,
+    assertz(battle_status(Ourpokemon, true)),
+    write('SENTOKASIHIIIIIIII!!!!!!!!!'), nl, nl,
     write('Your Pokemon : '), write(Ourpokemon), nl,
-    write('Enemy : '), write (EnemyMon),nl.
+    write('Enemy : '), write(EnemyMon), nl.
 
 endbattle :- 
     battle_state(P1, P2),
