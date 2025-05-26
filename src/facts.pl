@@ -1,8 +1,8 @@
 % ==========
 % FAKTA ====
 % ==========
-
-% pokemon(Nama, Rarity, Tipe, LevelAwal, HP, Attack, Defence, EvolusiLevel, Evolusike).
+:- dynamic(pokemon/11).
+% pokemon(Nama, Rarity, Tipe, LevelAwal, HP, Attack, Defence, EvolusiLevel, Evolusike, Skill1, Skill2).
 % =================================================================
 pokemon(charmander, common, fire, 5, 35, 15, 10, 15, charmeleon, scratch, ember).
 pokemon(squirtle, common, water, 5, 40, 12, 15, 15, wartortle, tackle, water_gun).
@@ -16,7 +16,7 @@ pokemon(articuno, legendary, ice, 5, 60, 28, 35, 0, none, gust, ice_shard).
 pokemon(mewtwo, legendary, psychic, 20, 250, 300, 250, 0, none, psychic_blast, mind_shock).
 
 
-% skill(NamaSkill, Tipe, Power, Efek).
+% skill(NamaSkill, Tipe, Power, Efek)
 % =================================================================
 skill(tackle, normal, 35, none).
 skill(scratch, normal, 35, none).
@@ -29,7 +29,7 @@ skill(thunder_shock, electric, 40, paralyze).
 skill(quick_attack, normal, 30, first).
 skill(rock_throw, rock, 50, none).
 skill(rest, normal, 0, heal_sleep).
-skill(ice_shard, ice, 40, first).
+skill(ice_shard, ice, 40, first). 
 skill(psychic_blast, psychic, 200, confuse).
 skill(mind_shock, psychic, 300, aoe).
 
@@ -88,21 +88,35 @@ drop_chance(legendary, 20, [pokeball-50, potion-30, super_potion-15, hyper_potio
 
 % Evolusi
 % ===========================================
-can_evolve(Nama) :-
-    pokemon_instance(Nama, Level, _, _, _, _, _, _),
-    pokemon(Nama, _, _, _, _, _, _, EvolusiLevel, Evolusike),
-    EvolusiLevel > 0, Level >= EvolusiLevel.
+can_evolve(Name) :-
+    pokemon(Name, _, _ , Level, _, _, _, EvolLevel, _, _, _),
+    EvolLevel > 0,
+    Level >= EvolLevel.
+
+evolve_pokemon(Name) :- 
+    pokemon(Name, Rarity, Type, Level, HP, ATK, DEF, EvolLevel, EvolTo, _, _),
+    EvolLevel > 0,
+    Level >= EvolLevel,
+    get_default_skills(EvolTo, Skill1, Skill2),
+    retract(pokemon(Name, Rarity, Type, Level, HP, ATK, DEF, EvolLevel, EvolTo, _, _)),
+    assertz(pokemon(EvolTo, Rarity, Type, Level, HP, ATK, DEF, 0, none, Skill1, Skill2)),
+    write(Name), write(' has evolved into '), write(EvolTo), write('!'), nl.
 
 % Naik Level
 % ===========================================
-naik_level(Nama) :-
-    retract(pokemon_instance(Nama, Lvl, Exp, HP, ATK, DEF, S1, S2)),
-    NewLvl is Lvl + 1,
+naik_level(Name) :-
+    pokemon(Name, Rarity, Type, Level, HP, ATK, DEF, EvolLevel, EvolTo, S1, S2),
+    NewLvl is Level + 1,
     NewHP is HP + 2,
     NewATK is ATK + 1,
     NewDEF is DEF + 1,
-    assertz(pokemon_instance(Name, NewLvl, Exp, NewHP, NewATK, NewDEF, S1, S2)).
+    retract(pokemon(Name, Rarity, Type, Level, HP, ATK, DEF, EvolLevel, EvolTo, S1, S2)),
+    assertz(pokemon(Name, Rarity, Type, NewLvl, NewHP, NewATK, NewDEF, EvolLevel, EvolTo, S1, S2)),
+    write(Name), write(' leveled up to level '), write(NewLvl), write('!'), nl,
+    (can_evolve(Name) -> evolve_pokemon(Name) ; true).
 
+get_default_skills(Species, S1, S2) :-
+    pokemon(Species, _, _, _, _, _, _, _, _, S1, S2).
 % Damage
 % ===========================================
 damage(Power, ATK, DEF, Modifier, Result) :-
