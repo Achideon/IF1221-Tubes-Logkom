@@ -1,10 +1,11 @@
 :-dynamic(inv/1). 
 :-dynamic(party/2).
 inv([[pokeball,-,-],2,3,[pokeball,100,pikachu],5]).
-party(1,[-,-]).
-party(2,[-,-]).
-party(3,[-,-]).
-party(4,[-,-]).
+% party(N, Name, HP, ATK, DEF, Level)
+party(1, -, -, -, -, -). 
+party(2, -, -, -, -, -).
+party(3, -, -, -, -, -).
+party(4, -, -, -, -, -).
 append([],X,X).
 append([X|Y],Z,[X|W]) :- append(Y,Z,W). 
 remove([],Count,X,[]):-!.
