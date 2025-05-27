@@ -53,6 +53,7 @@ poke_center([' H ']).
 :- dynamic(spawn_list/1).
 :- dynamic(pokemon_to_fight/2).
 :- dynamic(encountered/1).
+:- dynamic(enemylevel/1).
 
 gen_map(Map):-
     row_empty(R1),
@@ -218,13 +219,16 @@ move(X, Y) :-
     (
         PokemonToFight \= '_' ->
         hp(PokemonToFight, HP),
-        write('You encountered a wild '), write(PokemonToFight), write('!'), nl,
+        random(1, 15, Pokelvl),
+        assertz(enemylevel(Pokelvl)),
+        write('You encountered a wild '), write(PokemonToFight), write(' [Lvl. '), write(Pokelvl), write('] !'), nl,
         choose_options,
         retractall(encountered(_)),
         assertz(encountered(true))
         ; true
     ); true
     ),
+
     curr_tile(NewTile),
     (
         NewTile = ' H ' ->
@@ -245,7 +249,7 @@ move(_, _) :-
 battle:-
     player_pos(X, Y),
     pokemon_tile(X, Y, Pokemon),
-    random(1, 15, Pokelvl),
+    enemylevel(Pokelvl),
         pokemon(Pokemon, _, _, _, HP, ATK, DEF, LVLEVO, EVO),
         NewATK is ATK + (1 * (Pokelvl - 1)),
         NewHP is HP + (2 * (Pokelvl - 1)),
@@ -267,7 +271,7 @@ catch:-
     CatchRate = DropRate + Pad,
     (
         CatchRate > 50 ->
-            random(1, 15, Pokelvl),
+            enemylevel(Pokelvl),
             pokemon(Pokemon, _, _, _, HP, ATK, DEF, LVLEVO, EVO),
             NewATK is ATK + (1 * (Pokelvl - 1)),
             NewHP is HP + (2 * (Pokelvl - 1)),
@@ -278,7 +282,7 @@ catch:-
                 ;   NewPokeName = Pokemon
             ),
             insertPokemon([NewHP, Pokemon]),
-            write('SUCCESS!, you captured '), write(Pokemon), write(' LVL: '), write(Pokelvl), nl
+            write('SUCCESS!, you captured '), write(Pokemon), write(' [Lvl. '), write(Pokelvl), write('] !'), nl
         ; 
             write('FAILED!, '), write(Pokemon), write(' ran away!')
     ),
@@ -294,9 +298,11 @@ catch:-
     assertz(encountered(false)).
 catch:-
     write('There is no pokemon to catch here!').
+
 run:-
     player_pos(X, Y),
     pokemon_tile(X, Y, Pokemon),
+    curr_tile(CurrTile),
     (
         CurrTile = ' C '->
             retract(curr_tile(CurrTile)),
@@ -308,7 +314,7 @@ run:-
     retractall(encountered(_)),
     assertz(encountered(false)).
 run:-
-    write('run?, from what?').
+    write('Run?, from what?').
 
 infomap :-
     curr_map(Map),
