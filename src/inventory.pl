@@ -1,10 +1,7 @@
 :-dynamic(inv/1). 
 :-dynamic(party/2).
-inv([[pokeball,-,-],2,3,[pokeball,100,pikachu],5]).
-party(1,[-,-]).
-party(2,[-,-]).
-party(3,[-,-]).
-party(4,[-,-]).
+inv([[pokeball,-,-],potion,heal_potion,[pokeball,100,pikachu]]).
+
 append([],X,X).
 append([X|Y],Z,[X|W]) :- append(Y,Z,W). 
 remove([],Count,X,[]):-!.
@@ -13,14 +10,14 @@ remove([X|Y],Z,Z,L) :-
 remove([X|Y],Count,Z,[X|W]) :- 
     Count1 is Count+1,  
     remove(Y,Count1,Z,W). 
-count([H|T],Count,Count):-
-    T==[],!.
+count([H|T],Count,X):-
+    T==[],X is Count+1,!.
 count([H|T],Count,X):-
     T\==[],
     Count1 is Count+1,
     count(T,Count1,X).
 jumlahElemen(X):-
-    Count is 0, inv(L),count(L,X).
+    Count is 0, inv(L),count(L,Count,X).
 insertPokemon(X):-
     insert([pokeball|X]).
 insert(X):-
@@ -92,8 +89,84 @@ switch(Idxpoke,Idxtas):- %belum selesai
     retract(party(Idxpoke,X)),
     assertz(party(Idxpoke,Poke)).
 
+printList(X,Y):-X is 40,!.
+printList(X,Y):-
+    X > Y,
+    write(' | '), X1 is X+1,
+    printList(X1,Y),!.
+printList(X,Y):-
+    bukaTas(X,[pokeball,-|T]),
+    write(pokeball), 
+    write(' | '), X1 is X+1,
+    printList(X1,Y),!.
+printList(X,Y):-
+    bukaTas(X,[pokeball,A,B|T]),
+    write(B), 
+    write(' | '), X1 is X+1,
+    printList(X1,Y),!.
+printList(X,Y):-
+    bukaTas(X,Res),
+    write(Res),
+    write(' | '), X1 is X+1,
+    printList(X1,Y),!.
 
-    
-    
+printTas:-
+    jumlahElemen(X),write('| '),
+    printList(1,X).
+
+
+ganti([[H|Data]|T],Count,Idx,New,[H2|T2]):-
+    T==[],Idx =:= Count,
+    H==pokeball,
+    H2 = [pokeball|New],
+    T2=[],!.
+ganti([H|T],Count,Idx,New,[H2|T2]):-
+    T==[],Idx =:= Count,
+    H2 = H,
+    T2=[],!.
+ganti([H|T],Count,Idx,New,[H2|T2]):-
+    T==[],
+    H2 = H,
+    T2=[],!.
+ganti([[H|Data]|T],Count,Idx,New,[H2|T2]):-
+    Idx =:= Count,
+    H==pokeball,
+    Count2 is Count + 1,
+    H2 = [pokeball|New], 
+    ganti(T,Count2,Idx,New,T2),!.
+
+ganti([H|T],Count,Idx,New,[H2|T2]):-
+    Idx =\= Count, Count2 is Count + 1,H2 = H,
+    ganti(T,Count2,Idx,New,T2),!.
+
+updatepokemon(DataPoke,Idx):-
+    inv(L),
+    ganti(L,1,Idx,DataPoke,L2),
+    retract(inv(L)),
+    assertz(inv(L2)).
+
+makeParty(Idxpok1,Idxpok2,Idxpok3,Idxpok4):-
+    bukaTas(Idxpok1,[pokeball|Poke1]),
+    bukaTas(Idxpok2,[pokeball|Poke2]),
+    bukaTas(Idxpok3,[pokeball|Poke3]),
+    bukaTas(Idxpok4,[pokeball|Poke4]),
+    assertz(party(1,Poke1,Idxpok1)),
+    assertz(party(2,Poke2,Idxpok2)),
+    assertz(party(3,Poke3,Idxpok3)),
+    assertz(party(4,Poke4,Idxpok4)).
+
+buangParty:-
+    party(1,Poke1,Idx1),
+    party(2,Poke2,Idx2),
+    party(3,Poke3,Idx3),
+    party(4,Poke4,Idx4),
+    updatepokemon(Poke1,Idx1),
+    updatepokemon(Poke2,Idx2),
+    updatepokemon(Poke3,Idx3),
+    updatepokemon(Poke4,Idx4),
+    retract(party(1,Poke1,Idx1)),
+    retract(party(2,Poke2,Idx2)),
+    retract(party(3,Poke3,Idx3)),
+    retract(party(4,Poke4,Idx4)).
     
     
