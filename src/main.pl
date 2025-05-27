@@ -23,6 +23,7 @@ start_game :-
     write('Select your second starter Pokemon! (input ends with.) : '),
     read(Starter2),
     member(Starter2, Remaining),
+    init_inventory(Starter1, Starter2),
     write('Game started successfully!'), nl.
 
 
@@ -48,3 +49,12 @@ ascii_logo :-
 
 
 showmap :- infomap.
+
+
+init_inventory(P1, P2) :-
+    hp(P1, HP1),
+    hp(P2, HP2),
+    StarterList= [[pokeball, HP1, P1], [pokeball, HP2, P2], potion, heal_potion],
+    assertz(inv(StarterList)),
+    assertz(party(1, [P1, HP1], 1)),
+    assertz(party(2, [P2, HP2], 2)).
