@@ -2,6 +2,7 @@
 :- include('map.pl').
 :- include('facts.pl').
 :- include('inventory.pl').
+:- include('battle.pl')
 
 % ==== START GAME ====
 start_game :-

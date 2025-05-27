@@ -1,8 +1,20 @@
-:- include('facts.pl')
-:- include('inventory.pl')
+:- include('facts.pl').
+:- include('inventory.pl').
 
 :- dynamic(effect/2).
-:- dynamic(def_status/2).
+:- dynamic(def_status/1).
+
+:- dynamic(activePokemon/5).
+:- dynamic(activeIndex/1).
+:- dynamic(enemyPokemon/5).
+:- dynamic(maxEnemyHP/1).
+:- dynamic(maxHP/2).
+% activePokemon(Name, HP, ATK, DEF, Level)
+party(1, [wartortle,40,12,15,15]).
+enemyPokemon(charmander,35,15,10,5).
+activeIndex(1).
+maxHP(1, 40).
+% enemyPokemon(Name, HP, ATK, DEF, Level)
 
 % pokemon(Nama, Rarity, Tipe, LevelAwal, HP, Attack, Defence, EvolusiLevel, Evolusike, Skill1, Skill2).
 % =================================================================
@@ -20,20 +32,20 @@ pokemon(mewtwo, legendary, psychic, 20, 250, 300, 250, 0, none, psychic_blast, m
 
 % skill(NamaSkill, Tipe, Power, Efek)
 % =================================================================
-skill(tackle, normal, 35, none).
-skill(scratch, normal, 35, none).
-skill(ember, fire, 40, burn).
-skill(water_gun, water, 40, none).
-skill(gust, flying, 30, none).
-skill(fire_spin, fire, 35, burn2).
-skill(bubble, water, 30, atk_down).
-skill(thunder_shock, electric, 40, paralyze).
-skill(quick_attack, normal, 30, first).
-skill(rock_throw, rock, 50, none).
-skill(rest, normal, 0, heal_sleep).
-skill(ice_shard, ice, 40, first). 
-skill(psychic_blast, psychic, 200, confuse).
-skill(mind_shock, psychic, 300, aoe).
+skillPokemon(tackle, normal, 35, none).
+skillPokemon(scratch, normal, 35, none).
+skillPokemon(ember, fire, 40, burn).
+skillPokemon(water_gun, water, 40, none).
+skillPokemon(gust, flying, 30, none).
+skillPokemon(fire_spin, fire, 35, burn2).
+skillPokemon(bubble, water, 30, atk_down).
+skillPokemon(thunder_shock, electric, 40, paralyze).
+skillPokemon(quick_attack, normal, 30, none).
+skillPokemon(rock_throw, rock, 50, none).
+skillPokemon(rest, normal, 0, heal_sleep).
+skillPokemon(ice_shard, ice, 40, none). 
+skillPokemon(psychic_blast, psychic, 200, confuse).
+skillPokemon(mind_shock, psychic, 300, aoe).
 
 % efektif(SkillType, TargetType, Modifier).
 % =================================================================
@@ -62,82 +74,180 @@ efektif(ice, fire, 0.5).
 efektif(ice, rock, 0.5).
 efektif(ice, water, 0.5).
 efektif(ice, ice, 0.5).
-efektif(normal, rock, 0.5).
+efektif(normal, rock, 0).
 
 
 startbattle:-
-    pokemon(Ourpokemon, _, _, _, HP1, _, _, _, _, _, _),
-    pokemon(EnemyMon, _, _, _, HP2, _, _, _, _, _, _),
-    assertz(battle_hp(Ourpokemon, HP1)),
-    assertz(battle_hp(EnemyMon, HP2)),
-    assertz(battle_status(Ourpokemon, true)),
+    party(1, [NameX, HPX, AtkX, DefX, LevelX]),
+    assertz(activePokemon(NameX, HPX, AtkX, DefX, LevelX)),
+    enemyPokemon(NameY,HPY,_,_,_),
+    assertz(maxEnemyHP(HPY)),
     write('SENTOKASIHIIIIIIII!!!!!!!!!'), nl, nl,
-    write('Your Pokemon : '), write(Ourpokemon), nl,
-    write('Enemy : '), write(EnemyMon), nl.
+    write('Your Pokemon : '), write(NameX), nl,
+    write('Enemy : '), write(NameY), nl,
+
+    % set everything to 0
+    assertz(def_status(0)).
+
+% endbattle :- 
+%     battle_state(P1, P2),
+%     battle_hp(P1, HP1),
+%     battle_hp(P2, HP2),
+%     ( HP1 =< 0, HP2 =< 0 -> write('Draw!')
+%     ; HP1 =< 0 -> write(P2), write(' won the match!')
+%     ; HP2 =< 0 -> write(P1), write(' won the match!')), nl,
+%     retractall(battle_state(_, _)),
+%     retractall(battle_hp(_,_)),
+%     retractall(battle_status(_,_)).
 
 
-endbattle :- 
-    battle_state(P1, P2),
-    battle_hp(P1, HP1),
-    battle_hp(P2, HP2),
-    ( HP1 =< 0, HP2 =< 0 -> write('Draw!')
-    ; HP1 =< 0 -> write(P2), write(' won the match!')
-    ; HP2 =< 0 -> write(P1), write(' won the match!')), nl,
-    retractall(battle_state(_, _)),
-    retractall(battle_hp(_,_)),
-    retractall(battle_status(_,_)).
+% Damage = (PowerSkil * ATKPenyerang / DEFBertahan * 1/5 ) * ModifierTipe
 
+damage(SPow, AtkX, DefY, ModifierTipe, Return):-
+    Return is SPow * ModifierTipe * AtkX / (DefY * 5).
 
-% Damage = (PowerSkil * ATKPenyerang / DEFBertahan * ⅕ ) * ModifierTipe
-
-damage(PowerSkil, AtkX, DefY, ModifierTipe, Dmg):-
-    Dmg is PowerSkil * ModifierTipe * AtkX / (DefY / 5).
-
-enemyturn(X, Y, Act):-
-    Act = 1.
-
-enemyturn(X, Y, Act):-
-    Act = 2.
-
-enemyturn(X, Y, Act):-
-    Act = 3.
+nameTypeEff(NameX, NameY, Return):-
+    pokemon(NameX,_,TipeX,_,_,_,_,_,_,_,_),
+    pokemon(NameY,_,TipeY,_,_,_,_,_,_,_,_),
+    (
+        efektif(TipeX, TipeY, ModifierTipe) ->
+            Return is ModifierTipe
+        ;
+            Return = 1
+    ). % !!!! THIS MIGHT BE WRONG !!!!
 
 attack:-
-    battle_state(X, Y),
-    poke_attack(X, Y).
+    poke_attack,
+    random(1, 3, Act),
+    enemyturn(Act).
 
 defend:-
-    battle_state(X, Y),
-    poke_defend(X, Y).
+    poke_defend,
+    random(1, 3, Act),
+    enemyturn(Act).
 
 skill(Num):-
-    battle_state(X, Y),
-    poke_skill(X, Y, Num).
+    activePokemon(NameX,_,_,_,LevelX),
+    pokemon(NameX,_,_,_,_,_,_,_,_,S1,S2),
+    (
+        Num == 1 ->
+            poke_skill(1, S1), % 1 == skill dari player ke musuh
+            random(1, 3, Act),
+            enemyturn(Act)
+        ; LevelX > 9, Num == 2 ->
+            poke_skill(1, S2),
+            random(1, 3, Act),
+            enemyturn(Act)
+        ; write('Skill is invalid! What are you trying to access :p')
+    ).
 
-poke_attack(X, Y):-
+skillcheck:-
+    activePokemon(NameX,_,_,_,LevelX),
+    pokemon(NameX,_,_,_,_,_,_,_,_,S1,S2),
+    write('1. '), write(S1), nl,
+    (
+        LevelX > 9 ->
+            write('2. '), write(S2), nl
+        ; true
+    ).
+
+poke_attack:-
+    activePokemon(NameX, HPX, AtkX, DefX, LevelX),
+    enemyPokemon(NameY, HPY, AtkY, DefY, LevelY),
+
     % Pikachu menyerang Bulbasaur!
-    write(X), write(' menyerang '), write(Y), write('!'), nl,
-    % pokemon(Nama, Rarity, Tipe, LevelAwal, HP, Attack, Defence, EvolusiLevel, Evolusike).
-    pokemon(X,_,TipeX,LaX,HPX,AtkX,DefX,_,_,S1X,S2X),
-    pokemon(Y,_,TipeY,LaY,HPY,AtkY,DefY,_,_,S1Y,S2Y),
-    efektif(TipeX,TipeY,ModifierTipe),
+    write(NameX), write(' menyerang '), write(NameY), write('!'), nl,
+    
+    nameTypeEff(NameX, NameY, ModifierTipe), % efektivitas tipe
     damage(1, AtkX, DefY, ModifierTipe, Dmg),
-    battle_hp(Y, CurHPY),
-    NextHPY is CurHPY - Dmg,
-    write('HP '), write(Y), write(' tersisa '), write(NextHPY), write('/'), write(HPY), nl,
-    retract(battle_hp(Y, CurHPY)),
-    assertz(battle_hp(Y, NextHPY)),
-    random(1, 3, Act),
-    write('(Giliran monster lawan.)'), nl,
-    enemyturn(X, Y, Act).
+    NextHPY is HPY - Dmg,
+    maxEnemyHP(MaxHPY),
+    write('HP '), write(NameY), write(' tersisa '), write(NextHPY), write('/'), write(MaxHPY), nl,
 
-poke_defend(X, Y):-
-    pokemon(X,_,TipeX,LaX,HPX,AtkX,DefX,_,_,S1X, S2X),
-    pokemon(Y,_,TipeY,LaY,HPY,AtkY,DefY,_,_,S1Y, S2Y),
-    DefX is DefX * 13 / 10,
-    write(X), write(' dalam posisi bertahan! Defense naik 30% untuk 1 turn.'), nl
-    enemyturn(X, Y, Act).
+    def_status(DefMov),
+    (
+        DefMov == 1 ->
+            NormalDef is DefY * 10 / 13,
+            retract(def_status(_)),
+            assertz(def_status(0))
+        ; 
+            NormalDef is DefY
+    ),
+    retract(enemyPokemon(_,_,_,_,_)),
+    assertz(enemyPokemon(NameY, NextHPY, AtkY, NormalDef, LevelY)),
+    nl, write('(Giliran monster lawan.)'), nl.
 
-poke_skill(X, Y, Num):-
+poke_defend:-
+    activePokemon(NameX, HPX, AtkX, DefX, LevelX),
+    retract(def_status(_)),
+    assertz(def_status(1)),
+    NewDefX is DefX * 13 / 10,
+    retract(activePokemon(NameX, HPX, AtkX, DefX, LevelX)),
+    assertz(activePokemon(NameX, HPX, AtkX, NewDefX, LevelX)),
+    write(NameX), write(' dalam posisi bertahan! Defense naik 30% untuk 1 turn.'), nl.
 
-    enemyturn(X, Y, Act).
+% TURN LAWAN
+
+enemyturn(1):-
+    activePokemon(NameX, HPX, AtkX, DefX, LevelX),
+    enemyPokemon(NameY, HPY, AtkY, DefY, LevelY),
+
+    % Pikachu menyerang Bulbasaur!
+    write(NameY), write(' menyerang '), write(NameX), write('!'), nl,
+    
+    nameTypeEff(NameY, NameX, ModifierTipe), % efektivitas tipe
+    damage(1, AtkY, DefX, ModifierTipe, Dmg),
+    NextHPX is HPX - Dmg,
+    activeIndex(Idx),
+    maxHP(Idx,MaxHPX),
+    write('HP '), write(NameX), write(' tersisa '), write(NextHPX), write('/'), write(MaxHPX), nl,
+
+    def_status(DefMov),
+    (
+        DefMov == 1 ->
+            NormalDef is DefX * 10 / 13,
+            retract(def_status(_)),
+            assertz(def_status(0))
+        ; 
+            NormalDef is DefX
+    ),
+    retract(activePokemon(_,_,_,_,_)),
+    assertz(activePokemon(NameX, NextHPX, AtkX, NormalDef, LevelX)),
+    write('(Giliran pemain.)'), nl.
+
+enemyturn(2):-
+    enemyPokemon(NameY, HPY, AtkY, DefY, LevelY),
+    retract(def_status(_)),
+    assertz(def_status(1)),
+    NewDefY is DefY * 13 / 10,
+    retract(enemyPokemon(NameY, HPY, AtkY, DefY, LevelY)),
+    assertz(enemyPokemon(NameY, HPY, AtkY, NewDefY, LevelY)),
+    write(NameY), write(' dalam posisi bertahan! Defense naik 30% untuk 1 turn.'), nl.
+
+% enemyturn(3):-
+    
+
+% DAFTAR SKILL
+poke_skill(Player, SName):-
+    (
+        Player == 1 ->
+            activePokemon(NameX, HPX, AtkX, DefX, LevelX),
+            enemyPokemon(NameY, HPY, AtkY, DefY, LevelY)
+        ; 
+            activePokemon(NameY, HPY, AtkY, DefY, LevelY),
+            enemyPokemon(NameX, HPX, AtkX, DefX, LevelX)
+    ),
+    skillPokemon(SName, SType, SPow, SEff),
+    pokemon(NameY,_,TipeY,_,_,_,_,_,_,_,_),
+    (
+        efektif(SType, TipeY, ModifierTipe) ->
+            damage(SPow, AtkX, DefY, ModifierTipe, Dmg)
+        ;
+            ModifierTipe = 1,
+            damage(SPow, AtkX, DefY, ModifierTipe, Dmg)
+    ). % !!!! THIS MIGHT BE WRONG !!!!
+    (
+        % Checking for Effects
+        SEff == 
+    )
+    
