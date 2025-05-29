@@ -1,12 +1,12 @@
 :-dynamic(inv/1). 
 :-dynamic(party/2).
-inv([[pokeball,-,-],potion,heal_potion,[pokeball,100,pikachu]]).
+
 
 append([],X,X).
 append([X|Y],Z,[X|W]) :- append(Y,Z,W). 
 remove([],Count,X,[]):-!.
 remove([X|Y],Z,Z,L) :- 
-    remove(Y,Z+1,Z,L),!.
+    Z1 is Z + 1, remove(Y,Z1,Z,L), !.
 remove([X|Y],Count,Z,[X|W]) :- 
     Count1 is Count+1,  
     remove(Y,Count1,Z,W). 
@@ -16,8 +16,8 @@ count([H|T],Count,X):-
     T\==[],
     Count1 is Count+1,
     count(T,Count1,X).
-jumlahElemen(X):-
-    Count is 0, inv(L),count(L,Count,X).
+jumlahElemen(X):- 
+    inv(L), count(L,0,X).
 insertPokemon(X):-
     insert([pokeball|X]).
 insert(X):-

@@ -180,6 +180,10 @@ moveLeft:- move(0, -1).
 moveTop:- move(-1, 0).
 moveDown:- move(1, 0).
 
+move(_, _) :-
+    move_left(0), !,
+    mewtwob, fail.
+
 move(X, Y) :-
     move_left(MovesLeft),
     player_pos(Row, Col),

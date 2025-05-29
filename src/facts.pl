@@ -1,21 +1,22 @@
 % ==========
 % FAKTA ====
 % ==========
-
-% pokemon(Nama, Rarity, Tipe, LevelAwal, HP, Attack, Defence, EvolusiLevel, Evolusike).
+:- dynamic(pokemon/11).
+% pokemon(Nama, Rarity, Tipe, LevelAwal, HP, Attack, Defence, EvolusiLevel, Evolusike, Skill1, Skill2).
 % =================================================================
-pokemon(charmander, common, fire, 5, 35, 15, 10, 15, charmeleon).
-pokemon(squirtle, common, water, 5, 40, 12, 15, 15, wartortle).
-pokemon(pidgey, common, flying, 5, 30, 14, 10, 0, none).
-pokemon(charmeleon, common, fire, 16, 45, 16, 11, 0, none).
-pokemon(wartortle, common, water, 16, 50, 13, 16, 0, none).
-pokemon(pikachu, rare, electric, 5, 30, 16, 10, 0, none).
-pokemon(geodude, rare, rock, 5, 30, 20, 25, 0, none).
-pokemon(snorlax, epic, normal, 5, 70, 30, 20, 0, none).
-pokemon(articuno, legendary, ice, 5, 60, 28, 35, 0, none).
-pokemon(mewtwo, legendary, psychic, 20, 250, 300, 250, 0, none).
+pokemon(charmander, common, fire, 5, 35, 15, 10, 15, charmeleon, scratch, ember).
+pokemon(squirtle, common, water, 5, 40, 12, 15, 15, wartortle, tackle, water_gun).
+pokemon(pidgey, common, flying, 5, 30, 14, 10, 0, none, tackle, gust).
+pokemon(charmeleon, common, fire, 16, 45, 16, 11, 0, none, ember, fire_spin).
+pokemon(wartortle, common, water, 16, 50, 13, 16, 0, none, water_gun, bubble).
+pokemon(pikachu, rare, electric, 5, 30, 16, 10, 0, none, thunder_shock, quick_attack).
+pokemon(geodude, rare, rock, 5, 30, 20, 25, 0, none, tackle, rock_throw).
+pokemon(snorlax, epic, normal, 5, 70, 30, 20, 0, none, tackle, rest).
+pokemon(articuno, legendary, ice, 5, 60, 28, 35, 0, none, gust, ice_shard).
+pokemon(mewtwo, legendary, psychic, 20, 250, 300, 250, 0, none, psychic_blast, mind_shock).
 
-% skill(NamaSkill, Tipe, Power, Efek).
+
+% skill(NamaSkill, Tipe, Power, Efek)
 % =================================================================
 skill(tackle, normal, 35, none).
 skill(scratch, normal, 35, none).
@@ -28,7 +29,7 @@ skill(thunder_shock, electric, 40, paralyze).
 skill(quick_attack, normal, 30, first).
 skill(rock_throw, rock, 50, none).
 skill(rest, normal, 0, heal_sleep).
-skill(ice_shard, ice, 40, first).
+skill(ice_shard, ice, 40, first). 
 skill(psychic_blast, psychic, 200, confuse).
 skill(mind_shock, psychic, 300, aoe).
 
@@ -87,21 +88,35 @@ drop_chance(legendary, 20, [pokeball-50, potion-30, super_potion-15, hyper_potio
 
 % Evolusi
 % ===========================================
-can_evolve(Nama) :-
-    pokemon_instance(Nama, Level, _, _, _, _, _, _),
-    pokemon(Nama, _, _, _, _, _, _, EvolusiLevel, Evolusike),
-    EvolusiLevel > 0, Level >= EvolusiLevel.
+can_evolve(Name) :-
+    pokemon(Name, _, _ , Level, _, _, _, EvolLevel, _, _, _),
+    EvolLevel > 0,
+    Level >= EvolLevel.
+
+evolve_pokemon(Name) :- 
+    pokemon(Name, Rarity, Type, Level, HP, ATK, DEF, EvolLevel, EvolTo, _, _),
+    EvolLevel > 0,
+    Level >= EvolLevel,
+    get_default_skills(EvolTo, Skill1, Skill2),
+    retract(pokemon(Name, Rarity, Type, Level, HP, ATK, DEF, EvolLevel, EvolTo, _, _)),
+    assertz(pokemon(EvolTo, Rarity, Type, Level, HP, ATK, DEF, 0, none, Skill1, Skill2)),
+    write(Name), write(' has evolved into '), write(EvolTo), write('!'), nl.
 
 % Naik Level
 % ===========================================
-naik_level(Nama) :-
-    retract(pokemon_instance(Nama, Lvl, Exp, HP, ATK, DEF, S1, S2)),
-    NewLvl is Lvl + 1,
+naik_level(Name) :-
+    pokemon(Name, Rarity, Type, Level, HP, ATK, DEF, EvolLevel, EvolTo, S1, S2),
+    NewLvl is Level + 1,
     NewHP is HP + 2,
     NewATK is ATK + 1,
     NewDEF is DEF + 1,
-    assertz(pokemon_instance(Name, NewLvl, Exp, NewHP, NewATK, NewDEF, S1, S2)).
+    retract(pokemon(Name, Rarity, Type, Level, HP, ATK, DEF, EvolLevel, EvolTo, S1, S2)),
+    assertz(pokemon(Name, Rarity, Type, NewLvl, NewHP, NewATK, NewDEF, EvolLevel, EvolTo, S1, S2)),
+    write(Name), write(' leveled up to level '), write(NewLvl), write('!'), nl,
+    (can_evolve(Name) -> evolve_pokemon(Name) ; true).
 
+get_default_skills(Species, S1, S2) :-
+    pokemon(Species, _, _, _, _, _, _, _, _, S1, S2).
 % Damage
 % ===========================================
 damage(Power, ATK, DEF, Modifier, Result) :-
@@ -117,10 +132,32 @@ modifier_tipe(_, _, 1).
 exp_naik(Rarity, Level, Exp) :- exp_rarity(Rarity, Base, _), Exp is Base * Level.
 exp_diberikan(Rarity, Level, Exp) :- exp_rarity(Rarity, _, Base), Exp is Base + Level * 2.
 
-% showmap :- 
-% showbag :- 
-% move :- 
-% interact :- 
-% next_turn :-
-% attack :-
-% defend :-
+
+:- dynamic(battle_state/2).
+:- dynamic(battle_status/2).
+:- dynamic(battle_hp/2).
+
+
+startbattle(Ourpokemon, EnemyMon) :-
+    assertz(battle_state(Ourpokemon, EnemyMon)),
+    pokemon(Ourpokemon, _, _, _, HP1, _, _, _, _, _, _),
+    pokemon(EnemyMon, _, _, _, HP2, _, _, _, _, _, _),
+    assertz(battle_hp(Ourpokemon, HP1)),
+    assertz(battle_hp(EnemyMon, HP2)),
+    assertz(battle_status(Ourpokemon, true)),
+    write('SENTOKASIHIIIIIIII!!!!!!!!!'), nl, nl,
+    write('Your Pokemon : '), write(Ourpokemon), nl,
+    write('Enemy : '), write(EnemyMon), nl.
+
+endbattle :- 
+    battle_state(P1, P2),
+    battle_hp(P1, HP1),
+    battle_hp(P2, HP2),
+    ( HP1 =< 0, HP2 =< 0 -> write('Draw!')
+    ; HP1 =< 0 -> write(P2), write(' won the match!')
+    ; HP2 =< 0 -> write(P1), write(' won the match!')), nl,
+    retractall(battle_state(_, _)),
+    retractall(battle_hp(_,_)),
+    retractall(battle_status(_,_)).
+
+
