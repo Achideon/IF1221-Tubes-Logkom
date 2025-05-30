@@ -1,6 +1,10 @@
 
 /*================== MAP =================*/
 :- include('inventory.pl').
+:- include('helpermain.pl').
+
+
+
 
 /*Facts*/
 pokemons([pikachu, geodude, snorlax, articuno]).
@@ -232,8 +236,9 @@ move(X, Y) :-
     curr_tile(NewTile),
     (
         NewTile = ' H ' ->
-            write('You have arrived at the PokeCenter!'), nl,
-            write('You can use heal here!')
+            clear,
+            type_string('You have arrived at the PokeCenter!'), nl,
+            type_string('You can use heal here!')
         ;   true
     ).
 move(_, _) :-
@@ -259,7 +264,8 @@ battle:-
                 NewPokeName = EVO
             ;   NewPokeName = Pokemon
         ),
-    write('Entered a battle with '), write(Pokemon), write('!').
+        clear,
+        type_string('Entered a battle with '), type_string(Pokemon), type_string('!').
     % pass in (NewHP, NewATK, NewDEF, Pokelvl, Pokemon)
 
 catch:-

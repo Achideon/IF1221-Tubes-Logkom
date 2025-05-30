@@ -7,14 +7,17 @@
 :- include('inventory.pl').
 :- include('ascii.pl').
 :- include('mewtwo.pl').
+:- include('helpermain.pl').
 
 
 
 % ==== START GAME ====
 main :- start_game.
 
-quit :- retractall(game_started),
-        write('Permainan selesai. Sampai jumpa!'), nl,
+quit :- retractall(game_started), nl, nl, 
+        clear,
+        ascii_quit, nl,
+        write('Thank you for playing our game!'), nl,
         halt.
 
 start_game :-
@@ -51,22 +54,6 @@ help :-
 
 
 showmap :- infomap.
-
-loading :- 
-    write('Loading'), flush_output,
-    sleep(1), write('.'), flush_output,
-    sleep(1), write('.'), flush_output,
-    sleep(1), write('.'), nl,
-    write('Please Wait for a moment'), flush_output,
-    sleep(1), write('.'), flush_output,
-    sleep(1), write('.'), flush_output,
-    sleep(1), write('.'), flush_output,nl.
-
-clear :-
-    put(27), write('[2J'),  
-    put(27), write('[H'),    
-    flush_output.
-
 
 init_inventory(P1, P2) :-
     \+ inv(_),
