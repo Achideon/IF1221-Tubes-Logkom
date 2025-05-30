@@ -9,6 +9,9 @@
 :- dynamic(enemyPokemon/5).
 :- dynamic(maxEnemyHP/1).
 :- dynamic(maxHP/2).
+:- dynamic(atklost/2).
+:- dynamic(dot/2).
+:- dynamic(stunChance/1).
 % activePokemon(Name, HP, ATK, DEF, Level)
 party(1, [wartortle,40,12,15,15]).
 enemyPokemon(charmander,35,15,10,5).
@@ -87,7 +90,10 @@ startbattle:-
     write('Enemy : '), write(NameY), nl,
 
     % set everything to 0
-    assertz(def_status(0)).
+    assertz(def_status(0)),
+    assertz(atklost(0, 0)),
+    assertz(atklost(1, 0)),
+    assertz(stunChance(0)).
 
 % endbattle :- 
 %     battle_state(P1, P2),
@@ -106,6 +112,17 @@ startbattle:-
 damage(SPow, AtkX, DefY, ModifierTipe, Return):-
     Return is SPow * ModifierTipe * AtkX / (DefY * 5).
 
+normalizeDef(Def, NormalDef):-    
+    def_status(DefMov),
+    (
+        DefMov == 1 ->
+            NormalDef is Def * 10 / 13,
+            retract(def_status(_)),
+            assertz(def_status(0))
+        ; 
+            NormalDef is Def
+    ).
+
 nameTypeEff(NameX, NameY, Return):-
     pokemon(NameX,_,TipeX,_,_,_,_,_,_,_,_),
     pokemon(NameY,_,TipeY,_,_,_,_,_,_,_,_),
@@ -117,12 +134,12 @@ nameTypeEff(NameX, NameY, Return):-
     ). % !!!! THIS MIGHT BE WRONG !!!!
 
 attack:-
-    poke_attack,
+    poke_attack(1),
     random(1, 3, Act),
     enemyturn(Act).
 
 defend:-
-    poke_defend,
+    poke_defend(1),
     random(1, 3, Act),
     enemyturn(Act).
 
@@ -151,81 +168,71 @@ skillcheck:-
         ; true
     ).
 
-poke_attack:-
-    activePokemon(NameX, HPX, AtkX, DefX, LevelX),
-    enemyPokemon(NameY, HPY, AtkY, DefY, LevelY),
+enemyturn(1):-
+    poke_attack(0).
+
+enemyturn(2):-
+    poke_defend(0).
+
+% PROSES ATTACK
+% PLAYER = 1 JIKA PENYERANG ADALAH PEMAIN
+% PLAYER = 0 JIKA PENYERANG ADALAH LAWAN
+poke_attack(Player):-
+    (
+        Player == 1 ->
+            activePokemon(NameX, HPX, AtkX, DefX, LevelX),
+            enemyPokemon(NameY, HPY, AtkY, DefY, LevelY),
+            maxEnemyHP(MaxHPY)
+        ; 
+            activePokemon(NameY, HPY, AtkY, DefY, LevelY),
+            enemyPokemon(NameX, HPX, AtkX, DefX, LevelX),
+            activeIndex(Idx),
+            maxHP(Idx,MaxHPY)
+    ),
 
     % Pikachu menyerang Bulbasaur!
     write(NameX), write(' menyerang '), write(NameY), write('!'), nl,
     
     nameTypeEff(NameX, NameY, ModifierTipe), % efektivitas tipe
     damage(1, AtkX, DefY, ModifierTipe, Dmg),
-    NextHPY is HPY - Dmg,
-    maxEnemyHP(MaxHPY),
-    write('HP '), write(NameY), write(' tersisa '), write(NextHPY), write('/'), write(MaxHPY), nl,
+    NewHPY is HPY - Dmg,
+    write('HP '), write(NameY), write(' tersisa '), write(NewHPY), write('/'), write(MaxHPY), nl,
 
-    def_status(DefMov),
+    normalizeDef(DefY, NormalDefY),
     (
-        DefMov == 1 ->
-            NormalDef is DefY * 10 / 13,
-            retract(def_status(_)),
-            assertz(def_status(0))
+        Player == 1 ->
+            retract(activePokemon(_,_,_,_,_)),
+            assertz(activePokemon(NameX,HPX,AtkX,DefX,LevelX)),
+            retract(enemyPokemon(_,_,_,_,_)),
+            assertz(enemyPokemon(NameY,NewHPY,AtkY,NormalDefY,LevelY))
+            nl, write('(Giliran monster lawan.)'), nl
         ; 
-            NormalDef is DefY
-    ),
-    retract(enemyPokemon(_,_,_,_,_)),
-    assertz(enemyPokemon(NameY, NextHPY, AtkY, NormalDef, LevelY)),
-    nl, write('(Giliran monster lawan.)'), nl.
+            retract(enemyPokemon(_,_,_,_,_)),
+            assertz(enemyPokemon(NameX,HPX,AtkX,DefX,LevelX)),
+            retract(activePokemon(_,_,_,_,_)),
+            assertz(activePokemon(NameY,NewHPY,AtkY,NormalDefY,LevelY)),
+            write('(Giliran pemain.)'), nl
+    ).
 
-poke_defend:-
-    activePokemon(NameX, HPX, AtkX, DefX, LevelX),
+poke_defend(Player):-
+    (
+        Player == 1 ->
+            activePokemon(NameX, HPX, AtkX, DefX, LevelX),
+        ; 
+            enemyPokemon(NameX, HPX, AtkX, DefX, LevelX)
+    ),
     retract(def_status(_)),
     assertz(def_status(1)),
     NewDefX is DefX * 13 / 10,
-    retract(activePokemon(NameX, HPX, AtkX, DefX, LevelX)),
-    assertz(activePokemon(NameX, HPX, AtkX, NewDefX, LevelX)),
-    write(NameX), write(' dalam posisi bertahan! Defense naik 30% untuk 1 turn.'), nl.
-
-% TURN LAWAN
-
-enemyturn(1):-
-    activePokemon(NameX, HPX, AtkX, DefX, LevelX),
-    enemyPokemon(NameY, HPY, AtkY, DefY, LevelY),
-
-    % Pikachu menyerang Bulbasaur!
-    write(NameY), write(' menyerang '), write(NameX), write('!'), nl,
-    
-    nameTypeEff(NameY, NameX, ModifierTipe), % efektivitas tipe
-    damage(1, AtkY, DefX, ModifierTipe, Dmg),
-    NextHPX is HPX - Dmg,
-    activeIndex(Idx),
-    maxHP(Idx,MaxHPX),
-    write('HP '), write(NameX), write(' tersisa '), write(NextHPX), write('/'), write(MaxHPX), nl,
-
-    def_status(DefMov),
+    write(NameX), write(' dalam posisi bertahan! Defense naik 30% untuk 1 turn.'), nl
     (
-        DefMov == 1 ->
-            NormalDef is DefX * 10 / 13,
-            retract(def_status(_)),
-            assertz(def_status(0))
+        Player == 1 ->
+            retract(activePokemon(_,_,_,_,_)),
+            assertz(activePokemon(NameX,HPX,AtkX,NewDefX,LevelX))
         ; 
-            NormalDef is DefX
-    ),
-    retract(activePokemon(_,_,_,_,_)),
-    assertz(activePokemon(NameX, NextHPX, AtkX, NormalDef, LevelX)),
-    write('(Giliran pemain.)'), nl.
-
-enemyturn(2):-
-    enemyPokemon(NameY, HPY, AtkY, DefY, LevelY),
-    retract(def_status(_)),
-    assertz(def_status(1)),
-    NewDefY is DefY * 13 / 10,
-    retract(enemyPokemon(NameY, HPY, AtkY, DefY, LevelY)),
-    assertz(enemyPokemon(NameY, HPY, AtkY, NewDefY, LevelY)),
-    write(NameY), write(' dalam posisi bertahan! Defense naik 30% untuk 1 turn.'), nl.
-
-% enemyturn(3):-
-    
+            retract(enemyPokemon(_,_,_,_,_)),
+            assertz(enemyPokemon(NameX,HPX,AtkX,NewDefX,LevelX))
+    ).
 
 % DAFTAR SKILL
 poke_skill(Player, SName):-
@@ -245,9 +252,41 @@ poke_skill(Player, SName):-
         ;
             ModifierTipe = 1,
             damage(SPow, AtkX, DefY, ModifierTipe, Dmg)
-    ). % !!!! THIS MIGHT BE WRONG !!!!
+    ), % !!!! THIS MIGHT BE WRONG !!!!
+    NewHPY is HPY - Dmg,
     (
         % Checking for Effects
-        SEff == 
-    )
+        SEff == burn ->
+            assertz(dot(Player, 3, 2))
+        ;
+        SEff == burn2 ->
+            assertz(dot(Player, 5, 2))
+        ;
+        SEff == atk_down ->
+            atklost(Player, Counter),
+            NewAtkY is AtkY - 3,
+            NewCounter is Counter + 1,
+            retract(atkLost(Player, Counter)),
+            assertz(atkLost(Player, NewCounter))
+        ;
+        SEff == paralyze ->
+            retract(stunChance(0)),
+            assertz(stunChance(1))
+        ;
+        SEff == heal_sleep ->
+            NewHPX is HPX * 140 / 100
+    ),
+    normalizeDef(DefY, NormalDefY),
+    (
+        Player == 1 ->
+            retract(activePokemon(_,_,_,_,_)),
+            assertz(activePokemon(NameX,NewHPX,AtkX,DefX,LevelX)),
+            retract(enemyPokemon(_,_,_,_,_)),
+            assertz(enemyPokemon(NameY,NewHPY,NewAtkY,NormalDefY,LevelY))
+        ; 
+            retract(enemyPokemon(_,_,_,_,_)),
+            assertz(enemyPokemon(NameX,NewHPX,AtkX,DefX,LevelX)),
+            retract(activePokemon(_,_,_,_,_)),
+            assertz(activePokemon(NameY,NewHPY,NewAtkY,NormalDefY,LevelY))
+    ).
     
