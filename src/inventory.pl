@@ -1,6 +1,11 @@
 :-dynamic(inv/1). 
-:-dynamic(party/2).
-inv([[pokeball,100,raichu],potion,heal_potion,[pokeball,100,pikachu]]).
+:-dynamic(party/3).
+:- dynamic(activePokemon/5).
+inv([[pokeball,raichu,100],[josh,0,12,15,15],[nizham,40,12,15,15],[zeki,40,12,15,15],[raysha,40,12,15,15]]).
+party(1, [josh,0,12,15,15],2).
+party(2, [nizham,40,12,15,15],3).
+party(3, [zeki,40,12,15,15],4).
+party(4, [raysha,40,12,15,15],5).
 
 append([],X,X).
 append([X|Y],Z,[X|W]) :- append(Y,Z,W). 
@@ -100,7 +105,7 @@ showbag:-
 
 % Calculate length of the longest atom in the list
 longest_atom_length([], 0).
-longest_atom_length([[pokeball,X,H|T1]|T], MaxLen) :-
+longest_atom_length([[pokeball,H|T1]|T], MaxLen) :-
     atom_length(H, Len),
     longest_atom_length(T, TempMax),
     MaxLen is max(Len, TempMax),!.
@@ -141,7 +146,7 @@ write_dashes(N) :-
     write_dashes(N1).
 
 % Pad atom to fit column width
-write_padded([pokeball,X,H|T], Width) :-
+write_padded([pokeball,H|T], Width) :-
     atom_length(H, Len),
     write(H),
     Spaces is Width - Len,
@@ -215,4 +220,19 @@ buangParty:-
     retract(party(3,Poke3,Idx3)),
     retract(party(4,Poke4,Idx4)).
     
+
+
+activePokemon(zeki,0,12,15,15). %placeholder buat ngetes kalo mau dipake hapus aja ini
+switchParty(Idx,Success):-
+    party(Idx,[Name2, HP2, ATK2, DEF2, Level2],IdxParty),
+    HP2 =< 0, Success is 0,!.
+
+switchParty(Idx2,Success):-
+    party(Idx2,[Name2, HP2, ATK2, DEF2, Level2],IdxParty),
+    activePokemon(Name, HP, ATK, DEF, Level),
+    retract(party(Idx,[Name, X, ATK, DEF, Level],IdxParty2)),
+    assertz(party(Idx,[Name, HP, ATK, DEF, Level],IdxParty2)),
+    retract(activePokemon(Name, HP, ATK, DEF, Level)),
+    assertz(activePokemon(Name2, HP2, ATK2, DEF2, Level2)),
     
+    Success is 1,!.
