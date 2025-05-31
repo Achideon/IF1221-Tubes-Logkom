@@ -1,6 +1,6 @@
 :-dynamic(inv/1). 
 :-dynamic(party/2).
-inv([[pokeball,-,-],potion,heal_potion,[pokeball,100,pikachu]]).
+inv([[pokeball,100,raichu],potion,heal_potion,[pokeball,100,pikachu]]).
 
 append([],X,X).
 append([X|Y],Z,[X|W]) :- append(Y,Z,W). 
@@ -89,30 +89,76 @@ switch(Idxpoke,Idxtas):- %belum selesai
     retract(party(Idxpoke,X)),
     assertz(party(Idxpoke,Poke)).
 
-printList(X,Y):-X is 40,!.
-printList(X,Y):-
-    X > Y,
-    write(' | '), X1 is X+1,
-    printList(X1,Y),!.
-printList(X,Y):-
-    bukaTas(X,[pokeball,-|T]),
-    write(pokeball), 
-    write(' | '), X1 is X+1,
-    printList(X1,Y),!.
-printList(X,Y):-
-    bukaTas(X,[pokeball,A,B|T]),
-    write(B), 
-    write(' | '), X1 is X+1,
-    printList(X1,Y),!.
-printList(X,Y):-
-    bukaTas(X,Res),
-    write(Res),
-    write(' | '), X1 is X+1,
-    printList(X1,Y),!.
 
-printTas:-
-    jumlahElemen(X),write('| '),
-    printList(1,X).
+showbag:-
+    inv(List),
+    longest_atom_length(List, MaxLen),
+    ColWidth is max(MaxLen, 4) + 2,
+    print_table_header(ColWidth),
+    print_rows_with_index(List, 1, ColWidth),
+    print_table_border(ColWidth).
+
+% Calculate length of the longest atom in the list
+longest_atom_length([], 0).
+longest_atom_length([[pokeball,X,H|T1]|T], MaxLen) :-
+    atom_length(H, Len),
+    longest_atom_length(T, TempMax),
+    MaxLen is max(Len, TempMax),!.
+
+longest_atom_length([H|T], MaxLen) :-
+    atom_length(H, Len),
+    longest_atom_length(T, TempMax),
+    MaxLen is max(Len, TempMax),!.
+
+% Print table header
+print_table_header(ColWidth) :-
+    print_table_border(ColWidth),
+    write('| Index | '),
+    write_padded('Item', ColWidth),
+    write('|'), nl,
+    print_table_border(ColWidth).
+
+% Print table border
+print_table_border(ColWidth) :-
+    write('+-------+'),
+    write_dashes(ColWidth),
+    write('+'), nl.
+
+% Print each row with index
+print_rows_with_index([], _, _).
+print_rows_with_index([H|T], Index, ColWidth) :-
+    write('|   '), write(Index), write('   | '),
+    write_padded(H, ColWidth),
+    write('|'), nl,
+    NextIndex is Index + 1,
+    print_rows_with_index(T, NextIndex, ColWidth).
+
+% Write dashes for border
+write_dashes(0).
+write_dashes(N) :-
+    write('-'),
+    N1 is N - 1,
+    write_dashes(N1).
+
+% Pad atom to fit column width
+write_padded([pokeball,X,H|T], Width) :-
+    atom_length(H, Len),
+    write(H),
+    Spaces is Width - Len,
+    write_spaces(Spaces),!.
+write_padded(Atom, Width) :-
+    atom_length(Atom, Len),
+    write(Atom),
+    Spaces is Width - Len,
+    write_spaces(Spaces),!.
+
+% Write N spaces
+write_spaces(0).
+write_spaces(N) :-
+    N > 0,
+    write(' '),
+    N1 is N - 1,
+    write_spaces(N1).
 
 
 ganti([[H|Data]|T],Count,Idx,New,[H2|T2]):-
