@@ -138,8 +138,6 @@ exp_diberikan(Rarity, Level, Exp) :- exp_rarity(Rarity, _, Base), Exp is Base + 
 :- dynamic(battle_hp/2).
 
 
-<<<<<<< HEAD
-=======
 startbattle(Ourpokemon, EnemyMon) :-
     assertz(battle_state(Ourpokemon, EnemyMon)),
     pokemon(Ourpokemon, _, _, _, HP1, _, _, _, _, _, _),
@@ -163,4 +161,3 @@ endbattle :-
     retractall(battle_status(_,_)).
 
 
->>>>>>> origin/fahd

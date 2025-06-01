@@ -5,15 +5,11 @@
 :- include('map.pl').
 :- include('facts.pl').
 :- include('inventory.pl').
-<<<<<<< HEAD
-:- include('battle.pl')
-=======
 :- include('ascii.pl').
 :- include('mewtwo.pl').
 :- include('helpermain.pl').
 
 
->>>>>>> origin/fahd
 
 % ==== START GAME ====
 main :- start_game.
