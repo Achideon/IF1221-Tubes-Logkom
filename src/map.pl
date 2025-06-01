@@ -359,6 +359,7 @@ start:-
     gen_map(Map),
     gen_coord(Coords),
     gen_pokemon(Coords),
+    retractall(pokemon_tile(_, _, _)),
     random_order(Coords, ShuffledGrass),  
     random_order(Coords, ShuffledPlayer),
     random_order(Coords, ShuffledCommon),
