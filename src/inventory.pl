@@ -1,11 +1,12 @@
 :-dynamic(inv/1). 
 :-dynamic(party/3).
 :- dynamic(activePokemon/5).
-% inv([[pokeball,raichu,100],[josh,0,12,15,15],[nizham,40,12,15,15],[zeki,40,12,15,15],[raysha,40,12,15,15]]).
-% party(1, [josh,0,12,15,15],2).
-% party(2, [nizham,40,12,15,15],3).
-% party(3, [zeki,40,12,15,15],4).
-% party(4, [raysha,40,12,15,15],5).
+:- include('facts.pl').
+
+% inv([[pokeball,raichu,100],[pokeball,charmander,0,12,15,15,1000],[pokeball,squirtle,40,12,15,15,1],[pokeball,pidgey,40,12,15,15,2],[pokeball,charmeleon,40,12,15,15,10000]]).
+% party(1, [charmander,0,12,15,15],2).
+% party(2, [squirtle,0,12,15,15],3).
+% party(3, [pidgey,0,12,15,15],4).
 
 append([],X,X).
 append([X|Y],Z,[X|W]) :- append(Y,Z,W). 
@@ -74,8 +75,9 @@ heal :-
     write('All Pokemon healed to max HP at PokeCenter!'), nl.
 
 heal_all([], _, []).
-heal_all([pokemonItem(pokeball, HP, Poke) | Rest], Mode, [pokemonItem(pokeball, NewHP, Poke) | RestHealed]) :-
-    hp(Poke, MaxHP),
+heal_all([[pokeball,Name, HP, ATK, DEF, Level,_] | Rest], Mode, [[pokeball,Name, NewHP, ATK, DEF, Level,_]| RestHealed]) :-
+    hp(Poke, HPin),
+    MaxHP is HPin + (2 * (Level - 1)),
     ( 
         Mode = full ->
             NewHP = MaxHP
@@ -209,32 +211,80 @@ updatepokemon(DataPoke,Idx):-
     ganti(L,1,Idx,DataPoke,L2),
     retract(inv(L)),
     assertz(inv(L2)).
+makeParty([],Count):-!.
+makeParty([H|T],Count):-
+    bukaTas(H,[pokeball,Name, HP, ATK, DEF, Level,Exp]),
+    assertz(party(Count,[Name, HP, ATK, DEF, Level],H)),
+    Count1 is Count + 1,
+    makeParty(T,Count1),!.
+    % bukaTas(Idxpok2,[pokeball,Name2, HP2, ATK2, DEF2, Level2,Exp2]),
+    % bukaTas(Idxpok3,[pokeball,Name3, HP3, ATK3, DEF3, Level3,Exp3]),
+    % bukaTas(Idxpok4,[pokeball,Name4, HP4, ATK4, DEF4, Level4,Exp4]),
+    % assertz(party(2,[Name2, HP2, ATK2, DEF2, Level2],Idxpok2)),
+    % assertz(party(3,[Name3, HP3, ATK3, DEF3, Level3],Idxpok3)),
+    % assertz(party(4,[Name4, HP4, ATK4, DEF4, Level4],Idxpok4)).
 
-makeParty(Idxpok1,Idxpok2,Idxpok3,Idxpok4):-
-    bukaTas(Idxpok1,[pokeball|Poke1]),
-    bukaTas(Idxpok2,[pokeball|Poke2]),
-    bukaTas(Idxpok3,[pokeball|Poke3]),
-    bukaTas(Idxpok4,[pokeball|Poke4]),
-    assertz(party(1,Poke1,Idxpok1)),
-    assertz(party(2,Poke2,Idxpok2)),
-    assertz(party(3,Poke3,Idxpok3)),
-    assertz(party(4,Poke4,Idxpok4)).
 
-buangParty:-
-    party(1,Poke1,Idx1),
-    party(2,Poke2,Idx2),
-    party(3,Poke3,Idx3),
-    party(4,Poke4,Idx4),
-    updatepokemon(Poke1,Idx1),
-    updatepokemon(Poke2,Idx2),
-    updatepokemon(Poke3,Idx3),
-    updatepokemon(Poke4,Idx4),
-    retract(party(1,Poke1,Idx1)),
-    retract(party(2,Poke2,Idx2)),
-    retract(party(3,Poke3,Idx3)),
-    retract(party(4,Poke4,Idx4)).
+evolve([Name, HP, ATK, DEF, Level,Exp],[EvolTo, NewHP, NewATK, NewDEF, 0,Exp]):-
+    pokemon(Name, _, _, _, _, _, _, EvolLevel, EvolTo, _, _),
+    pokemon(EvolTo, _, _, NewLevel, NewHP, NewATK, NewDEF, _, _, _, _),
+    EvolLevel > 0,
+    Level >= EvolLevel,
+    write(Name), write(' has evolved into '), write(EvolTo), write('!'), nl,!.
+naikLevel([Name, HP, ATK, DEF, Level],Exp,[Name, NewHP, NewATK, NewDEF, NewLevel,NewExp]):-
+    pokemon(Name, Rarity, _, _, _, _, _, EvolLevel, EvolTo, _, _),
+    exp_naik(Rarity, Level, ExpNeeded),exp_diberikan(Rarity, Level, ExpPlus),
+    Exp + ExpPlus < ExpNeeded,
+    NewLevel is Level,
+    NewHP is HP,
+    NewATK is ATK,
+    NewDEF is DEF,
+    NewExp is Exp + ExpPlus,!.
+naikLevel([Name, HP, ATK, DEF, Level],Exp,[NewName, NewHP, NewATK, NewDEF, NewLevel2,NewExp]):-
+    pokemon(Name, Rarity, _, _, _, _, _, _, _, _, _),
+    exp_naik(Rarity, Level, ExpNeeded),exp_diberikan(Rarity, Level, ExpPlus),
+    Exp + ExpPlus >= ExpNeeded,
+    NewLevel is Level + 1,
+    NewExp is Exp + ExpPlus - ExpNeeded,
+    evolve([Name, HP, ATK, DEF, NewLevel,NewExp],[NewName, NewHP, NewATK, NewDEF, NewLevel2,NewExp]),!.
     
-
+naikLevel([Name, HP, ATK, DEF, Level],Exp,[Name, NewHP, NewATK, NewDEF, NewLevel,NewExp]):-
+    % pokemon(Nama, Rarity, Tipe, LevelAwal, HP, Attack, Defence, EvolusiLevel, Evolusike, Skill1, Skill2).
+    pokemon(Name, Rarity, Type, _, HP1, _, _, _, _, _, _),
+    exp_naik(Rarity, Level, ExpNeeded),exp_diberikan(Rarity, Level, ExpPlus),
+    Exp + ExpPlus >= ExpNeeded,
+    NewLevel is Level + 1,
+    \+ evolve([Name, HP, ATK, DEF, NewLevel],[_,_,_,_,_,_]),
+    write(Name), write(' leveled up to level '), write(NewLevel), write('!'), nl,
+    NewHP is HP1 + (2 * (Level - 1)),
+    NewATK is ATK + 1,
+    NewDEF is DEF + 1,
+    NewExp is Exp + ExpPlus - ExpNeeded,!.
+buangParty(Win,Count):-
+    Win is 0,
+    \+party(Count,[Name, HP, ATK, DEF, Level],Idx1),!.
+buangParty(Win,Count):-
+    Win is 0,
+    party(Count,[Name, HP, ATK, DEF, Level],Idx1),
+    bukaTas(Idx1,[pokeball,_, _, _, _, _,Exp]),
+    updatepokemon([Name, HP, ATK, DEF, Level,Exp],Idx1),
+    retract(party(Count,Poke1,Idx1)), 
+    Count1 is Count + 1,
+    buangParty(Win,Count1),!.
+buangParty(Win,Count):-
+    Win is 1,
+    \+party(Count,[Name, HP, ATK, DEF, Level],Idx1),!.
+buangParty(Win,Count):-
+    Win is 1,
+    party(Count,Poke1,Idx1),
+    bukaTas(Idx1,[pokeball,Name, HP, ATK, DEF, Level,Exp]),
+    NewExp is Exp,
+    naikLevel(Poke1,NewExp,NewPoke1),
+    updatepokemon(NewPoke1,Idx1),
+    retract(party(Count,Poke1,Idx1)),
+    Count1 is Count + 1,
+    buangParty(Win,Count1),!.
+    
 
 switchParty(Idx,Success):-
     party(Idx,[Name2, HP2, ATK2, DEF2, Level2],IdxParty),
@@ -254,3 +304,53 @@ switchParty(Idx2,Success):-
     assertz(activePokemon(Name2, HP2, ATK2, DEF2, Level2)),
     
     Success is 1,!.
+item(X,Y):-
+    X is 1,
+    Y = 'Hyper Potion',!.
+item(X,Y):-
+    X > 1, X=<4,
+    Y = 'Super Potion',!.
+item(X,Y):-
+    X > 1, X>4, X=<10,
+    Y = 'potion',!.
+item(X,Y):-
+    X > 1, X>4, X>10,X=<20,
+    Y = [pokeball,-, -,-,-,-],!.
+itemDrop:-
+    random(1, 20, Rand),
+    item(Rand, Item),
+    insert(Item).
+useItem(Idx):-
+    bukaTas(Idx,'potion'),
+    activePokemon(Poke, HP, ATK, DEF, Level),
+    hp(Poke, HPin),
+    MaxHP is HPin + (2 * (Level - 1)),
+    TempHP is HP + round(0.2 * MaxHP),
+    NewHP is min(TempHP, MaxHP),
+    retract(activePokemon(Poke, HP, ATK, DEF, Level)),
+    assertz(activePokemon(Poke, NewHP, ATK, DEF, Level)),
+    del(Idx),!.
+useItem(Idx):-
+    bukaTas(Idx,'Super Potion'),
+    activePokemon(Poke, HP, ATK, DEF, Level),
+    hp(Poke, HPin),
+    MaxHP is HPin + (2 * (Level - 1)),
+    TempHP is HP + round(0.5 * MaxHP),
+    NewHP is min(TempHP, MaxHP),
+    retract(activePokemon(Poke, HP, ATK, DEF, Level)),
+    assertz(activePokemon(Poke, NewHP, ATK, DEF, Level)),
+    del(Idx),!.
+useItem(Idx):-
+    bukaTas(Idx,'Hyper Potion'),
+    activePokemon(Poke, HP, ATK, DEF, Level),
+    hp(Poke, HPin),
+    MaxHP is HPin + (2 * (Level - 1)),
+    NewHP is  MaxHP,
+    retract(activePokemon(Poke, HP, ATK, DEF, Level)),
+    assertz(activePokemon(Poke, NewHP, ATK, DEF, Level)),
+    del(Idx),!.
+useItem(Idx):-
+    bukaTas(Idx,Nope),
+    write('You can\'t use that item!'),  nl, !.
+
+        
