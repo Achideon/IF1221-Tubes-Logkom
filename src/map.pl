@@ -371,6 +371,7 @@ start:-
     grasstile(Grass),
     playertile(PlayerTile),
     commontile(CommonTile),
+    retractall(pokemon_tile(_, _, _)),
     poke_center(PokeCenterTile),
     place_tiles(Map, ShuffledCommon, MapCommon, 10, CommonTile, ' C ', []),  
     place_tiles(MapCommon, ShuffledGrass, MapGrass, 32, Grass, ' # ', SpawnList),
