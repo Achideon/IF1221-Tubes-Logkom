@@ -305,7 +305,7 @@ catch:-
                     NewPokeName = EVO
                 ;   NewPokeName = Pokemon
             ),
-            insertPokemon([NewHP, Pokemon]),
+            insertPokemon([Pokemon,NewHP, NewATK, NewDEF, Pokelvl]),
             write('SUCCESS!, you captured '), write(Pokemon), write(' [Lvl. '), write(Pokelvl), write('] !'), nl
         ; 
             write('FAILED!, '), write(Pokemon), write(' ran away!')
