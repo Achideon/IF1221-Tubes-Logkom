@@ -138,3 +138,26 @@ exp_diberikan(Rarity, Level, Exp) :- exp_rarity(Rarity, _, Base), Exp is Base + 
 :- dynamic(battle_hp/2).
 
 
+startbattle(Ourpokemon, EnemyMon) :-
+    assertz(battle_state(Ourpokemon, EnemyMon)),
+    pokemon(Ourpokemon, _, _, _, HP1, _, _, _, _, _, _),
+    pokemon(EnemyMon, _, _, _, HP2, _, _, _, _, _, _),
+    assertz(battle_hp(Ourpokemon, HP1)),
+    assertz(battle_hp(EnemyMon, HP2)),
+    assertz(battle_status(Ourpokemon, true)),
+    write('SENTOKASIHIIIIIIII!!!!!!!!!'), nl, nl,
+    write('Your Pokemon : '), write(Ourpokemon), nl,
+    write('Enemy : '), write(EnemyMon), nl.
+
+endbattle :- 
+    battle_state(P1, P2),
+    battle_hp(P1, HP1),
+    battle_hp(P2, HP2),
+    ( HP1 =< 0, HP2 =< 0 -> write('Draw!')
+    ; HP1 =< 0 -> write(P2), write(' won the match!')
+    ; HP2 =< 0 -> write(P1), write(' won the match!')), nl,
+    retractall(battle_state(_, _)),
+    retractall(battle_hp(_,_)),
+    retractall(battle_status(_,_)).
+
+
