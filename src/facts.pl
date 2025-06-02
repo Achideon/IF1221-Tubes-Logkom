@@ -18,20 +18,20 @@ pokemon(mewtwo, legendary, psychic, 20, 250, 300, 250, 0, none, psychic_blast, m
 
 % skill(NamaSkill, Tipe, Power, Efek)
 % =================================================================
-skill(tackle, normal, 35, none).
-skill(scratch, normal, 35, none).
-skill(ember, fire, 40, burn).
-skill(water_gun, water, 40, none).
-skill(gust, flying, 30, none).
-skill(fire_spin, fire, 35, burn2).
-skill(bubble, water, 30, atk_down).
-skill(thunder_shock, electric, 40, paralyze).
-skill(quick_attack, normal, 30, first).
-skill(rock_throw, rock, 50, none).
-skill(rest, normal, 0, heal_sleep).
-skill(ice_shard, ice, 40, first). 
-skill(psychic_blast, psychic, 200, confuse).
-skill(mind_shock, psychic, 300, aoe).
+skillPokemon(tackle, normal, 35, none).
+skillPokemon(scratch, normal, 35, none).
+skillPokemon(ember, fire, 40, burn).
+skillPokemon(water_gun, water, 40, none).
+skillPokemon(gust, flying, 30, none).
+skillPokemon(fire_spin, fire, 35, burn2).
+skillPokemon(bubble, water, 30, atk_down).
+skillPokemon(thunder_shock, electric, 40, paralyze).
+skillPokemon(quick_attack, normal, 30, none).
+skillPokemon(rock_throw, rock, 50, none).
+skillPokemon(rest, normal, 0, heal_sleep).
+skillPokemon(ice_shard, ice, 40, none). 
+skillPokemon(psychic_blast, psychic, 200, confuse).
+skillPokemon(mind_shock, psychic, 300, aoe).
 
 % efektif(SkillType, TargetType, Modifier).
 % =================================================================
@@ -61,8 +61,6 @@ efektif(ice, rock, 0.5).
 efektif(ice, water, 0.5).
 efektif(ice, ice, 0.5).
 efektif(normal, rock, 0.5).
-
-
 
 % exp_rarity(Rarity, BaseExpUp, BaseExpGain)
 % =================================================================

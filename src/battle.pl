@@ -17,71 +17,11 @@
 % activePokemon(Name, HP, ATK, DEF, Level)
 % enemyPokemon(Name, HP, ATK, DEF, Level)
 
-% pokemon(Nama, Rarity, Tipe, LevelAwal, HP, Attack, Defence, EvolusiLevel, Evolusike, Skill1, Skill2).
-% =================================================================
-pokemon(charmander, common, fire, 5, 35, 15, 10, 15, charmeleon, scratch, ember).
-pokemon(squirtle, common, water, 5, 40, 12, 15, 15, wartortle, tackle, water_gun).
-pokemon(pidgey, common, flying, 5, 30, 14, 10, 0, none, tackle, gust).
-pokemon(charmeleon, common, fire, 16, 45, 16, 11, 0, none, ember, fire_spin).
-pokemon(wartortle, common, water, 16, 50, 13, 16, 0, none, water_gun, bubble).
-pokemon(pikachu, rare, electric, 5, 30, 16, 10, 0, none, thunder_shock, quick_attack).
-pokemon(geodude, rare, rock, 5, 30, 20, 25, 0, none, tackle, rock_throw).
-pokemon(snorlax, epic, normal, 5, 70, 30, 20, 0, none, tackle, rest).
-pokemon(articuno, legendary, ice, 5, 60, 28, 35, 0, none, gust, ice_shard).
-pokemon(mewtwo, legendary, psychic, 20, 250, 300, 250, 0, none, psychic_blast, mind_shock).
-
-
-% skill(NamaSkill, Tipe, Power, Efek)
-% =================================================================
-skillPokemon(tackle, normal, 35, none).
-skillPokemon(scratch, normal, 35, none).
-skillPokemon(ember, fire, 40, burn).
-skillPokemon(water_gun, water, 40, none).
-skillPokemon(gust, flying, 30, none).
-skillPokemon(fire_spin, fire, 35, burn2).
-skillPokemon(bubble, water, 30, atk_down).
-skillPokemon(thunder_shock, electric, 40, paralyze).
-skillPokemon(quick_attack, normal, 30, none).
-skillPokemon(rock_throw, rock, 50, none).
-skillPokemon(rest, normal, 0, heal_sleep).
-skillPokemon(ice_shard, ice, 40, none). 
-skillPokemon(psychic_blast, psychic, 200, confuse).
-skillPokemon(mind_shock, psychic, 300, aoe).
-
-% efektif(SkillType, TargetType, Modifier).
-% =================================================================
-efektif(fire, ice, 1.5).
-efektif(fire, water, 0.5).
-efektif(fire, rock, 0.5).
-efektif(fire, fire, 0.5).
-efektif(water, fire, 1.5).
-efektif(water, rock, 1.5).
-efektif(water, electric, 0.5).
-efektif(water, water, 0.5).
-efektif(electric, water, 1.5).
-efektif(electric, flying, 1.5).
-efektif(electric, electric, 0.5).
-efektif(electric, rock, 0.5).
-efektif(flying, electric, 0.5).
-efektif(flying, rock, 0.5).
-efektif(flying, ice, 0.5).
-efektif(rock, fire, 1.5).
-efektif(rock, flying, 1.5).
-efektif(rock, ice, 1.5).
-efektif(rock, water, 0.5).
-efektif(rock, rock, 0.5).
-efektif(ice, flying, 1.5).
-efektif(ice, fire, 0.5).
-efektif(ice, rock, 0.5).
-efektif(ice, water, 0.5).
-efektif(ice, ice, 0.5).
-efektif(normal, rock, 0.5).
-
 startbattle:-
-    assertz(party(1, [charmander, 59,27,22,13], 1)), % PLACEHOLDER
-    assertz(party(2, [wartortle, 70,27,30,16], 2)), % PLACEHOLDER
-    assertz(party(3, [pikachu, 52,27,21,12], 3)), % PLACEHOLDER
-    assertz(party(4, [snorlax, 90,40,30,11], 4)), % PLACEHOLDER
+    % assertz(party(1, [charmander, 59,27,22,13], 1)), % PLACEHOLDER
+    % assertz(party(2, [wartortle, 70,27,30,16], 2)), % PLACEHOLDER
+    % assertz(party(3, [pikachu, 52,27,21,12], 3)), % PLACEHOLDER
+    % assertz(party(4, [snorlax, 90,40,30,11], 4)), % PLACEHOLDER
     party(1, [Name1, HP1,_,_,Level1], IdxTas1), pokemon(Name1,_,_,_,HPBase1,_,_,_,_,_,_), HPMax1 is HPBase1 + (2 * Level1) - 2,
     party(2, [Name2, HP2,_,_,Level2], IdxTas2), pokemon(Name2,_,_,_,HPBase2,_,_,_,_,_,_), HPMax2 is HPBase2 + (2 * Level2) - 2,
     party(3, [Name3, HP3,_,_,Level3], IdxTas3), pokemon(Name3,_,_,_,HPBase3,_,_,_,_,_,_), HPMax3 is HPBase3 + (2 * Level3) - 2,
@@ -92,7 +32,7 @@ startbattle:-
     assertz(maxHP(4, HPMax4)),
     assertz(activeIndex(0)),
     choosePokemon(Return),
-    assertz(enemyPokemon(articuno,88,42,49,15)), % PLACEHOLDER
+    % assertz(enemyPokemon(articuno,88,42,49,15)), % PLACEHOLDER
     enemyPokemon(NameY,HPY,_,_,_),
     assertz(maxEnemyHP(HPY)), 
     write('SENTOKASIHIIIIIIII!!!!!!!!!'), nl, nl,
