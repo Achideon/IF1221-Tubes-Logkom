@@ -3,11 +3,10 @@
 :- dynamic(activePokemon/5).
 :- include('facts.pl').
 
-% inv([[pokeball,raichu,100],[pokeball,charmander,0,12,15,15,100],[pokeball,squirtle,40,12,15,15,1],[pokeball,pidgey,40,12,15,15,2],[pokeball,charmeleon,40,12,15,15,10000]]).
+% inv([[pokeball,raichu,100],[pokeball,charmander,0,12,15,15,1000],[pokeball,squirtle,40,12,15,15,1],[pokeball,pidgey,40,12,15,15,2],[pokeball,charmeleon,40,12,15,15,10000]]).
 % party(1, [charmander,0,12,15,15],2).
 % party(2, [squirtle,0,12,15,15],3).
 % party(3, [pidgey,0,12,15,15],4).
-% party(4, [charmeleon,0,12,15,15],5).
 
 append([],X,X).
 append([X|Y],Z,[X|W]) :- append(Y,Z,W). 
@@ -212,16 +211,18 @@ updatepokemon(DataPoke,Idx):-
     ganti(L,1,Idx,DataPoke,L2),
     retract(inv(L)),
     assertz(inv(L2)).
-
-makeParty(Idxpok1,Idxpok2,Idxpok3,Idxpok4):-
-    bukaTas(Idxpok1,[pokeball,Name, HP, ATK, DEF, Level,Exp]),
-    bukaTas(Idxpok2,[pokeball,Name2, HP2, ATK2, DEF2, Level2,Exp2]),
-    bukaTas(Idxpok3,[pokeball,Name3, HP3, ATK3, DEF3, Level3,Exp3]),
-    bukaTas(Idxpok4,[pokeball,Name4, HP4, ATK4, DEF4, Level4,Exp4]),
-    assertz(party(1,[Name, HP, ATK, DEF, Level],Idxpok1)),
-    assertz(party(2,[Name2, HP2, ATK2, DEF2, Level2],Idxpok2)),
-    assertz(party(3,[Name3, HP3, ATK3, DEF3, Level3],Idxpok3)),
-    assertz(party(4,[Name4, HP4, ATK4, DEF4, Level4],Idxpok4)).
+makeParty([],Count):-!.
+makeParty([H|T],Count):-
+    bukaTas(H,[pokeball,Name, HP, ATK, DEF, Level,Exp]),
+    assertz(party(Count,[Name, HP, ATK, DEF, Level],H)),
+    Count1 is Count + 1,
+    makeParty(T,Count1),!.
+    % bukaTas(Idxpok2,[pokeball,Name2, HP2, ATK2, DEF2, Level2,Exp2]),
+    % bukaTas(Idxpok3,[pokeball,Name3, HP3, ATK3, DEF3, Level3,Exp3]),
+    % bukaTas(Idxpok4,[pokeball,Name4, HP4, ATK4, DEF4, Level4,Exp4]),
+    % assertz(party(2,[Name2, HP2, ATK2, DEF2, Level2],Idxpok2)),
+    % assertz(party(3,[Name3, HP3, ATK3, DEF3, Level3],Idxpok3)),
+    % assertz(party(4,[Name4, HP4, ATK4, DEF4, Level4],Idxpok4)).
 
 
 evolve([Name, HP, ATK, DEF, Level,Exp],[EvolTo, NewHP, NewATK, NewDEF, 0,Exp]):-
@@ -259,51 +260,30 @@ naikLevel([Name, HP, ATK, DEF, Level],Exp,[Name, NewHP, NewATK, NewDEF, NewLevel
     NewATK is ATK + 1,
     NewDEF is DEF + 1,
     NewExp is Exp + ExpPlus - ExpNeeded,!.
-
-buangParty(Win):-
+buangParty(Win,Count):-
     Win is 0,
-    party(1,[Name, HP, ATK, DEF, Level],Idx1),
-    party(2,[Name2, HP2, ATK2, DEF2, Level2],Idx2),
-    party(3,[Name3, HP3, ATK3, DEF3, Level3],Idx3),
-    party(4,[Name4, HP4, ATK4, DEF4, Level4],Idx4),
+    \+party(Count,[Name, HP, ATK, DEF, Level],Idx1),!.
+buangParty(Win,Count):-
+    Win is 0,
+    party(Count,[Name, HP, ATK, DEF, Level],Idx1),
     bukaTas(Idx1,[pokeball,_, _, _, _, _,Exp]),
-    bukaTas(Idx2,[pokeball,_, _, _, _, _,Exp2]),
-    bukaTas(Idx3,[pokeball,_, _, _, _, _,Exp3]),
-    bukaTas(Idx4,[pokeball,_, _, _, _, _,Exp4]),
     updatepokemon([Name, HP, ATK, DEF, Level,Exp],Idx1),
-    updatepokemon([Name2, HP2, ATK2, DEF2, Level2,Exp2],Idx2),
-    updatepokemon([Name3, HP3, ATK3, DEF3, Level3,Exp3],Idx3),
-    updatepokemon([Name4, HP4, ATK4, DEF4, Level4,Exp4],Idx4),
-    retract(party(1,Poke1,Idx1)),
-    retract(party(2,Poke2,Idx2)),
-    retract(party(3,Poke3,Idx3)),
-    retract(party(4,Poke4,Idx4)),!.
-buangParty(Win):-
+    retract(party(Count,Poke1,Idx1)), 
+    Count1 is Count + 1,
+    buangParty(Win,Count1),!.
+buangParty(Win,Count):-
     Win is 1,
-    party(1,Poke1,Idx1),
-    party(2,Poke2,Idx2),
-    party(3,Poke3,Idx3),
-    party(4,Poke4,Idx4),
+    \+party(Count,[Name, HP, ATK, DEF, Level],Idx1),!.
+buangParty(Win,Count):-
+    Win is 1,
+    party(Count,Poke1,Idx1),
     bukaTas(Idx1,[pokeball,Name, HP, ATK, DEF, Level,Exp]),
-    bukaTas(Idx2,[pokeball,Name2, HP2, ATK2, DEF2, Level2,Exp2]),
-    bukaTas(Idx3,[pokeball,Name3, HP3, ATK3, DEF3, Level3,Exp3]),
-    bukaTas(Idx4,[pokeball,Name4, HP4, ATK4, DEF4, Level4,Exp4]),
     NewExp is Exp,
-    NewExp2 is Exp2, 
-    NewExp3 is Exp3,
-    NewExp4 is Exp4,
     naikLevel(Poke1,NewExp,NewPoke1),
-    naikLevel(Poke2,NewExp2,NewPoke2),
-    naikLevel(Poke3,NewExp3,NewPoke3),
-    naikLevel(Poke4,NewExp4,NewPoke4),
     updatepokemon(NewPoke1,Idx1),
-    updatepokemon(NewPoke2,Idx2),
-    updatepokemon(NewPoke3,Idx3),
-    updatepokemon(NewPoke4,Idx4),
-    retract(party(1,Poke1,Idx1)),
-    retract(party(2,Poke2,Idx2)),
-    retract(party(3,Poke3,Idx3)),
-    retract(party(4,Poke4,Idx4)),!.
+    retract(party(Count,Poke1,Idx1)),
+    Count1 is Count + 1,
+    buangParty(Win,Count1),!.
     
 
 switchParty(Idx,Success):-
