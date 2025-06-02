@@ -199,7 +199,8 @@ moveLeft:- move(0, -1).
 moveTop:- move(-1, 0).
 moveDown:- move(1, 0).
 
-choosePokemon :-
+
+choose :-
     inv(Inventory),
     count_pokemon(Inventory, Count),
     (
@@ -210,34 +211,43 @@ choosePokemon :-
     ),
     choosePokemon([], 0, NewCount).
 
-finalize(Chosen, Max) :-
+choosePokemon(Chosen, Max, Max) :-
     reverse(Chosen, Party),
     retractall(partyIdx(_)),
     assertz(partyIdx(Party)),
     write('Party chosen: '), write(Party), nl,
-    makeParty(Party, Max).
+    makeParty(Party, 1), !.
 
 choosePokemon(Chosen, Count, Max) :-
-    ( Count =:= Max ->
-        finalize(Chosen, Max), !
-    ;
-        Next is Count + 1,
-        write('Choose the index of the '), write(Next), write('th pokemon to enter party (1-40): '),
-        read(Idx),
-        (
-            integer(Idx), Idx >= 1, Idx =< 40 ->
-                ( check_dupe_index(Idx, Chosen, true) ->
-                    write('Duplicate index, choose another.'), nl,
-                    choosePokemon(Chosen, Count, Max)
+    Next is Count + 1,
+    write('Choose the index of the '), write(Next), write('th pokemon to enter party (1-40): '),
+    read(Idx),
+    (
+        integer(Idx), Idx >= 1, Idx =< 40 ->
+            ( 
+            check_dupe_index(Idx, Chosen, true) ->
+            write('Duplicate index, choose another.'), nl,
+                choosePokemon(Chosen, Count, Max)
                 ;
-                    choosePokemon([Idx|Chosen], Next, Max)
-                )
+                choosePokemon([Idx|Chosen], Next, Max)
+            )
         ;
-            write('Invalid input. Enter an integer between 1 and 40.'), nl,
-            choosePokemon(Chosen, Count)
-        )
+        write('Invalid input. Enter an integer between 1 and 40.'), nl,
+        choosePokemon(Chosen, Count)
     ).
-
+printParty(Count):-
+    \+party(Count, [Pokemon1, _, _, _, _], _),!.
+printParty(Count):-
+    party(Count, [Pokemon1, _, _, _, _], _), Count1 is Count + 1,
+    write(Count),write('. '), write(Pokemon1), nl,
+    printParty(Count1),!.
+    
+chooseActive:-
+    write('Your current party: '), nl, 
+    printParty(1),
+    write('Choose the index of the pokemon to be active (1-4): '),
+    read(Idx),
+    switchParty(Idx, X).
 
 
 check_dupe_index(Idx, [Idx|_], true) :-
@@ -264,6 +274,7 @@ move(X, Y) :-
             fail
         ; true
     ),
+
     NewRow is Row + X,
     NewCol is Col + Y,
 
@@ -311,12 +322,18 @@ move(X, Y) :-
     ).
 move(_, _) :-
     encountered(State),
-    infomap,
+    battleStatus(Status),
     (
         State = true ->
-             write('You are encountering a pokemon, you can\'t move!'), nl,
-             choose_options
-        ; write('Cannot move in that direction!'), nl
+            (Status = 1 ->
+                write('You are in a battle, you can\'t move!'), nl
+                ;
+                write('You are encountering a pokemon, you can\'t move!'), nl,
+                infomap,
+                choose_options)
+        ;
+        infomap,
+        write('Cannot move in that direction!'), nl
     ),
     move_left(0), !,
     mewtwob, fail.
@@ -324,7 +341,7 @@ move(_, _) :-
 battle:-
     (
         battleStatus(Status), Status = 1 ->
-        write('You are already in a battle!'), nl, fail
+        fail
         ; 
         true
     ),
@@ -343,21 +360,20 @@ battle:-
     clear,
     % retract(partyIdx(_)),
     showbag,
-    choosePokemon,
+    choose,
+    !, chooseActive,
     write('Entered a battle with '), write(Pokemon), write('!'),
-    retractall(encountered(_)),
     retract(battleStatus(_)),
-    assertz(battleStatus(1)),
-    assertz(encountered(false)).    
+    assertz(battleStatus(1)), !.
     % pass in (NewHP, NewATK, NewDEF, Pokelvl, Pokemon)
 battle:-
     battleStatus(Status),
     (
         Status = 1 ->
             write('You are in a battle, you can\'t catch pokemon!'), nl
-        ;   true
-    ),
-    write('There is no pokemon to catch here!').
+        ;   
+            write('What are you fighting? the air?!'), nl
+    ).
 
 catch:-
     player_pos(X, Y),

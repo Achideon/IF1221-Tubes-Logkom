@@ -75,6 +75,8 @@ heal :-
     write('All Pokemon healed to max HP at PokeCenter!'), nl.
 
 heal_all([], _, []).
+heal_all([[pokeball,-, HP, ATK, DEF, Level,_] | Rest], Mode, [[pokeball,-, NewHP, ATK, DEF, Level,_]| RestHealed]) :-
+    heal_all(Rest, Mode, RestHealed).
 heal_all([[pokeball,Name, HP, ATK, DEF, Level,_] | Rest], Mode, [[pokeball,Name, NewHP, ATK, DEF, Level,_]| RestHealed]) :-
     hp(Poke, HPin),
     MaxHP is HPin + (2 * (Level - 1)),
@@ -291,9 +293,9 @@ switchParty(Idx,Success):-
     HP2 =< 0, Success is 0,!.
 switchParty(Idx2,Success):-
     party(Idx2,[Name2, HP2, ATK2, DEF2, Level2],IdxParty),
-    \+activePokemon(Name, HP, ATK, DEF, Level),
+    \+activePokemon(Name, HP, ATK, DEF, Level), 
     assertz(activePokemon(Name2, HP2, ATK2, DEF2, Level2)),
-    
+
     Success is 1,!.
 switchParty(Idx2,Success):-
     party(Idx2,[Name2, HP2, ATK2, DEF2, Level2],IdxParty),
