@@ -3,9 +3,6 @@
 :- include('inventory.pl').
 :- include('helpermain.pl').
 
-
-
-
 /*Facts*/
 pokemons([pikachu, geodude, snorlax, articuno]).
 commons([charmander, squirtle, pidgey]).
@@ -58,6 +55,9 @@ poke_center([' H ']).
 :- dynamic(pokemon_to_fight/2).
 :- dynamic(encountered/1).
 :- dynamic(enemylevel/1).
+:- dynamic(partyIdx/1).
+:- dynamic(battleStatus/1).
+:- dynamic(pokemonInBag/1).
 
 gen_map(Map):-
     row_empty(R1),
@@ -199,9 +199,59 @@ moveLeft:- move(0, -1).
 moveTop:- move(-1, 0).
 moveDown:- move(1, 0).
 
-move(_, _) :-
-    move_left(0), !,
-    mewtwob, fail.
+choosePokemon :-
+    inv(Inventory),
+    count_pokemon(Inventory, Count),
+    (
+        Count >= 4 ->
+            NewCount is 4
+        ;
+            NewCount is Count
+    ),
+    choosePokemon([], 0, NewCount).
+
+finalize(Chosen, Max) :-
+    reverse(Chosen, Party),
+    retractall(partyIdx(_)),
+    assertz(partyIdx(Party)),
+    write('Party chosen: '), write(Party), nl,
+    makeParty(Party, Max).
+
+choosePokemon(Chosen, Count, Max) :-
+    ( Count =:= Max ->
+        finalize(Chosen, Max), !
+    ;
+        Next is Count + 1,
+        write('Choose the index of the '), write(Next), write('th pokemon to enter party (1-40): '),
+        read(Idx),
+        (
+            integer(Idx), Idx >= 1, Idx =< 40 ->
+                ( check_dupe_index(Idx, Chosen, true) ->
+                    write('Duplicate index, choose another.'), nl,
+                    choosePokemon(Chosen, Count, Max)
+                ;
+                    choosePokemon([Idx|Chosen], Next, Max)
+                )
+        ;
+            write('Invalid input. Enter an integer between 1 and 40.'), nl,
+            choosePokemon(Chosen, Count)
+        )
+    ).
+
+
+
+check_dupe_index(Idx, [Idx|_], true) :-
+    write('You already have that pokemon in your party!'), nl, !.
+check_dupe_index(Idx, [_|Rest], Res) :-
+    check_dupe_index(Idx, Rest, Res).
+check_dupe_index(_, [], false).
+
+count_pokemon([], 0).
+count_pokemon([[pokeball, '-', _, _, _, _, _] | Rest], Count) :- 
+    count_pokemon(Rest, Count).
+count_pokemon([[pokeball, _, _, _, _, _, _] | Rest], Count) :- 
+    count_pokemon(Rest, RestCount),
+    Count is RestCount + 1.
 
 move(X, Y) :-
     move_left(MovesLeft),
@@ -267,24 +317,47 @@ move(_, _) :-
              write('You are encountering a pokemon, you can\'t move!'), nl,
              choose_options
         ; write('Cannot move in that direction!'), nl
-    ).
+    ),
+    move_left(0), !,
+    mewtwob, fail.
 
 battle:-
+    (
+        battleStatus(Status), Status = 1 ->
+        write('You are already in a battle!'), nl, fail
+        ; 
+        true
+    ),
     player_pos(X, Y),
     pokemon_tile(X, Y, Pokemon),
     enemylevel(Pokelvl),
-        pokemon(Pokemon, _, _, _, HP, ATK, DEF, LVLEVO, EVO),
-        NewATK is ATK + (1 * (Pokelvl - 1)),
-        NewHP is HP + (2 * (Pokelvl - 1)),
-        NewDEF is DEF + (1 * (Pokelvl - 1)),
-        (
-            (Pokelvl > LVLEVO, EVO \= none) ->
-                NewPokeName = EVO
-            ;   NewPokeName = Pokemon
-        ),
-        clear,
-        type_string('Entered a battle with '), type_string(Pokemon), type_string('!').
+    pokemon(Pokemon, _, _, _, HP, ATK, DEF, LVLEVO, EVO),
+    NewATK is ATK + (1 * (Pokelvl - 1)),
+    NewHP is HP + (2 * (Pokelvl - 1)),
+    NewDEF is DEF + (1 * (Pokelvl - 1)),
+    (
+        (Pokelvl > LVLEVO, EVO \= none) ->
+            NewPokeName = EVO
+        ;   NewPokeName = Pokemon
+    ),
+    clear,
+    % retract(partyIdx(_)),
+    showbag,
+    choosePokemon,
+    write('Entered a battle with '), write(Pokemon), write('!'),
+    retractall(encountered(_)),
+    retract(battleStatus(_)),
+    assertz(battleStatus(1)),
+    assertz(encountered(false)).    
     % pass in (NewHP, NewATK, NewDEF, Pokelvl, Pokemon)
+battle:-
+    battleStatus(Status),
+    (
+        Status = 1 ->
+            write('You are in a battle, you can\'t catch pokemon!'), nl
+        ;   true
+    ),
+    write('There is no pokemon to catch here!').
 
 catch:-
     player_pos(X, Y),
@@ -305,7 +378,7 @@ catch:-
                     NewPokeName = EVO
                 ;   NewPokeName = Pokemon
             ),
-            insertPokemon([Pokemon,NewHP, NewATK, NewDEF, Pokelvl]),
+            insertPokemon([Pokemon,NewHP, NewATK, NewDEF, Pokelvl, 0]),
             write('SUCCESS!, you captured '), write(Pokemon), write(' [Lvl. '), write(Pokelvl), write('] !'), nl
         ; 
             write('FAILED!, '), write(Pokemon), write(' ran away!')
@@ -373,6 +446,7 @@ start:-
     gen_map(Map),
     gen_coord(Coords),
     gen_pokemon(Coords),
+    assertz(battleStatus(0)),
     retractall(pokemon_tile(_, _, _)),
     random_order(Coords, ShuffledGrass),  
     random_order(Coords, ShuffledPlayer),
