@@ -1,6 +1,10 @@
 
 /*================== MAP =================*/
 :- include('inventory.pl').
+:- include('helpermain.pl').
+
+
+
 
 /*Facts*/
 pokemons([pikachu, geodude, snorlax, articuno]).
@@ -53,6 +57,7 @@ poke_center([' H ']).
 :- dynamic(spawn_list/1).
 :- dynamic(pokemon_to_fight/2).
 :- dynamic(encountered/1).
+:- dynamic(enemylevel/1).
 
 gen_map(Map):-
     row_empty(R1),
@@ -180,6 +185,10 @@ moveLeft:- move(0, -1).
 moveTop:- move(-1, 0).
 moveDown:- move(1, 0).
 
+move(_, _) :-
+    move_left(0), !,
+    mewtwob, fail.
+
 move(X, Y) :-
     move_left(MovesLeft),
     player_pos(Row, Col),
@@ -218,18 +227,22 @@ move(X, Y) :-
     (
         PokemonToFight \= '_' ->
         hp(PokemonToFight, HP),
-        write('You encountered a wild '), write(PokemonToFight), write('!'), nl,
+        random(1, 15, Pokelvl),
+        assertz(enemylevel(Pokelvl)),
+        write('You encountered a wild '), write(PokemonToFight), write(' [Lvl. '), write(Pokelvl), write('] !'), nl,
         choose_options,
         retractall(encountered(_)),
         assertz(encountered(true))
         ; true
     ); true
     ),
+
     curr_tile(NewTile),
     (
         NewTile = ' H ' ->
-            write('You have arrived at the PokeCenter!'), nl,
-            write('You can use heal here!')
+            clear,
+            type_string('You have arrived at the PokeCenter!'), nl,
+            type_string('You can use heal here!')
         ;   true
     ).
 move(_, _) :-
@@ -245,7 +258,7 @@ move(_, _) :-
 battle:-
     player_pos(X, Y),
     pokemon_tile(X, Y, Pokemon),
-    random(1, 15, Pokelvl),
+    enemylevel(Pokelvl),
         pokemon(Pokemon, _, _, _, HP, ATK, DEF, LVLEVO, EVO),
         NewATK is ATK + (1 * (Pokelvl - 1)),
         NewHP is HP + (2 * (Pokelvl - 1)),
@@ -255,7 +268,8 @@ battle:-
                 NewPokeName = EVO
             ;   NewPokeName = Pokemon
         ),
-    write('Entered a battle with '), write(Pokemon), write('!').
+        clear,
+        type_string('Entered a battle with '), type_string(Pokemon), type_string('!').
     % pass in (NewHP, NewATK, NewDEF, Pokelvl, Pokemon)
 
 catch:-
@@ -267,7 +281,7 @@ catch:-
     CatchRate = DropRate + Pad,
     (
         CatchRate > 50 ->
-            random(1, 15, Pokelvl),
+            enemylevel(Pokelvl),
             pokemon(Pokemon, _, _, _, HP, ATK, DEF, LVLEVO, EVO),
             NewATK is ATK + (1 * (Pokelvl - 1)),
             NewHP is HP + (2 * (Pokelvl - 1)),
@@ -277,8 +291,8 @@ catch:-
                     NewPokeName = EVO
                 ;   NewPokeName = Pokemon
             ),
-            insertPokemon([NewHP, Pokemon]),
-            write('SUCCESS!, you captured '), write(Pokemon), write(' LVL: '), write(Pokelvl), nl
+            insertPokemon([Pokemon,NewHP, NewATK, NewDEF, Pokelvl]),
+            write('SUCCESS!, you captured '), write(Pokemon), write(' [Lvl. '), write(Pokelvl), write('] !'), nl
         ; 
             write('FAILED!, '), write(Pokemon), write(' ran away!')
     ),
@@ -294,9 +308,11 @@ catch:-
     assertz(encountered(false)).
 catch:-
     write('There is no pokemon to catch here!').
+
 run:-
     player_pos(X, Y),
     pokemon_tile(X, Y, Pokemon),
+    curr_tile(CurrTile),
     (
         CurrTile = ' C '->
             retract(curr_tile(CurrTile)),
@@ -308,7 +324,7 @@ run:-
     retractall(encountered(_)),
     assertz(encountered(false)).
 run:-
-    write('run?, from what?').
+    write('Run?, from what?').
 
 infomap :-
     curr_map(Map),
@@ -343,6 +359,7 @@ start:-
     gen_map(Map),
     gen_coord(Coords),
     gen_pokemon(Coords),
+    retractall(pokemon_tile(_, _, _)),
     random_order(Coords, ShuffledGrass),  
     random_order(Coords, ShuffledPlayer),
     random_order(Coords, ShuffledCommon),
@@ -354,6 +371,7 @@ start:-
     grasstile(Grass),
     playertile(PlayerTile),
     commontile(CommonTile),
+    retractall(pokemon_tile(_, _, _)),
     poke_center(PokeCenterTile),
     place_tiles(Map, ShuffledCommon, MapCommon, 10, CommonTile, ' C ', []),  
     place_tiles(MapCommon, ShuffledGrass, MapGrass, 32, Grass, ' # ', SpawnList),

@@ -133,8 +133,4 @@ exp_naik(Rarity, Level, Exp) :- exp_rarity(Rarity, Base, _), Exp is Base * Level
 exp_diberikan(Rarity, Level, Exp) :- exp_rarity(Rarity, _, Base), Exp is Base + Level * 2.
 
 
-:- dynamic(battle_state/2).
-:- dynamic(battle_status/2).
-:- dynamic(battle_hp/2).
-
 
