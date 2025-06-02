@@ -44,7 +44,7 @@ drop_chance(legendary, 20).
 /*Map Utils*/
 row_empty([' . ', ' . ', ' . ', ' . ', ' . ', ' . ', ' . ', ' . ']). 
 grasstile([' # ']).
-playertile([' . ', ' █ ', ' . ', ' . ', ' . ', ' . ', ' . ']).
+playertile([' █ ']).
 commontile([' C ']).
 poke_center([' H ']).
 
@@ -96,6 +96,20 @@ place_tiles(MapIn, _, MapOut, TileCount, _, _, []) :-
     MapOut = MapIn.
 place_tiles(MapIn, [(X, Y)|T], MapOut, TileCount, Tiles, PickedTiles, []) :-
     random_member(RandomVal, Tiles),
+     (
+        PickedTiles = ' █ ',
+        RandomVal = ' █ ' ->
+            retractall(pokemon_tile(X, Y, _))
+            % write('Placed empty tile at ('), write(X), write(','), write(Y), write('): '), write('_'), nl
+        ; true
+    ),
+    (
+        PickedTiles = ' H ',
+        RandomVal = ' H ' ->
+            retractall(pokemon_tile(X, Y, _))
+            % write('Placed empty tile at ('), write(X), write(','), write(Y), write('): '), write('_'), nl
+        ; true
+    ),
     (
         PickedTiles = ' C ',
         RandomVal = ' C ' ->
