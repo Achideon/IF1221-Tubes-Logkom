@@ -290,12 +290,16 @@ buangParty(Win,Count):-
 
 switchParty(Idx,Success):-
     party(Idx,[Name2, HP2, ATK2, DEF2, Level2],IdxParty),
-    HP2 =< 0, Success is 0,!.
+    HP2 =< 0,
+    write('Fail! '), write(Name2), write(' is down!'), nl, nl,
+    Success is 0,!.
 switchParty(Idx2,Success):-
     party(Idx2,[Name2, HP2, ATK2, DEF2, Level2],IdxParty),
     \+activePokemon(Name, HP, ATK, DEF, Level), 
     assertz(activePokemon(Name2, HP2, ATK2, DEF2, Level2)),
 
+    write('Choosing pokemon '), write(Name2), write('!'), nl, nl,
+    
     Success is 1,!.
 switchParty(Idx2,Success):-
     party(Idx2,[Name2, HP2, ATK2, DEF2, Level2],IdxParty),
@@ -304,7 +308,7 @@ switchParty(Idx2,Success):-
     assertz(party(Idx,[Name, HP, ATK, DEF, Level],IdxParty2)),
     retract(activePokemon(Name, HP, ATK, DEF, Level)),
     assertz(activePokemon(Name2, HP2, ATK2, DEF2, Level2)),
-    
+    write('Choosing pokemon '), write(Name2), write('!'), nl, nl,
     Success is 1,!.
 item(X,Y):-
     X is 1,
