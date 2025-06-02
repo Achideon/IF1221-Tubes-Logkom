@@ -1,11 +1,11 @@
 :-dynamic(inv/1). 
 :-dynamic(party/3).
 :- dynamic(activePokemon/5).
-inv([[pokeball,raichu,100],[josh,0,12,15,15],[nizham,40,12,15,15],[zeki,40,12,15,15],[raysha,40,12,15,15]]).
-party(1, [josh,0,12,15,15],2).
-party(2, [nizham,40,12,15,15],3).
-party(3, [zeki,40,12,15,15],4).
-party(4, [raysha,40,12,15,15],5).
+% inv([[pokeball,raichu,100],[josh,0,12,15,15],[nizham,40,12,15,15],[zeki,40,12,15,15],[raysha,40,12,15,15]]).
+% party(1, [josh,0,12,15,15],2).
+% party(2, [nizham,40,12,15,15],3).
+% party(3, [zeki,40,12,15,15],4).
+% party(4, [raysha,40,12,15,15],5).
 
 append([],X,X).
 append([X|Y],Z,[X|W]) :- append(Y,Z,W). 
@@ -23,8 +23,17 @@ count([H|T],Count,X):-
     count(T,Count1,X).
 jumlahElemen(X):- 
     inv(L), count(L,0,X).
+
+indexOf([Element|_], Element, 1):- !.
+indexOf([_|Tail], Element, Index):-
+  indexOf(Tail, Element, Index1),
+  !,
+  Index is Index1+1.
+
 insertPokemon(X):-
-    insert([pokeball|X]).
+    inv(L),
+    indexOf(L, [pokeball,-|T], Idx),
+    updatepokemon(X,Idx).
 insert(X):-
     inv(L),
     count(L,1,Z),Z > 40,write('mana bisa le'),!.
@@ -95,7 +104,7 @@ switch(Idxpoke,Idxtas):- %belum selesai
     assertz(party(Idxpoke,Poke)).
 
 
-showbag:-
+printTas:-
     inv(List),
     longest_atom_length(List, MaxLen),
     ColWidth is max(MaxLen, 4) + 2,
@@ -146,6 +155,11 @@ write_dashes(N) :-
     write_dashes(N1).
 
 % Pad atom to fit column width
+write_padded([pokeball,-|T], Width) :-
+    atom_length(pokeball, Len),
+    write(pokeball),
+    Spaces is Width - Len,
+    write_spaces(Spaces),!.
 write_padded([pokeball,H|T], Width) :-
     atom_length(H, Len),
     write(H),
@@ -222,11 +236,15 @@ buangParty:-
     
 
 
-activePokemon(zeki,0,12,15,15). %placeholder buat ngetes kalo mau dipake hapus aja ini
 switchParty(Idx,Success):-
     party(Idx,[Name2, HP2, ATK2, DEF2, Level2],IdxParty),
     HP2 =< 0, Success is 0,!.
-
+switchParty(Idx2,Success):-
+    party(Idx2,[Name2, HP2, ATK2, DEF2, Level2],IdxParty),
+    \+activePokemon(Name, HP, ATK, DEF, Level),
+    assertz(activePokemon(Name2, HP2, ATK2, DEF2, Level2)),
+    
+    Success is 1,!.
 switchParty(Idx2,Success):-
     party(Idx2,[Name2, HP2, ATK2, DEF2, Level2],IdxParty),
     activePokemon(Name, HP, ATK, DEF, Level),
