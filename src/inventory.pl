@@ -74,8 +74,9 @@ heal :-
     write('All Pokemon healed to max HP at PokeCenter!'), nl.
 
 heal_all([], _, []).
-heal_all([pokemonItem(pokeball, HP, Poke) | Rest], Mode, [pokemonItem(pokeball, NewHP, Poke) | RestHealed]) :-
-    hp(Poke, MaxHP),
+heal_all([[pokeball,Name, HP, ATK, DEF, Level] | Rest], Mode, [[pokeball,Name, NewHP, ATK, DEF, Level]| RestHealed]) :-
+    hp(Poke, HPin),
+    MaxHP is HPin + (2 * (Level - 1)),
     ( 
         Mode = full ->
             NewHP = MaxHP
@@ -254,3 +255,53 @@ switchParty(Idx2,Success):-
     assertz(activePokemon(Name2, HP2, ATK2, DEF2, Level2)),
     
     Success is 1,!.
+item(X,Y):-
+    X is 1,
+    Y = 'Hyper Potion',!.
+item(X,Y):-
+    X > 1, X=<4,
+    Y = 'Super Potion',!.
+item(X,Y):-
+    X > 1, X>4, X=<10,
+    Y = 'potion',!.
+item(X,Y):-
+    X > 1, X>4, X>10,X=<20,
+    Y = [pokeball,-, -,-,-,-],!.
+itemDrop:-
+    random(1, 20, Rand),
+    item(Rand, Item),
+    insert(Item).
+useItem(Idx):-
+    bukaTas(Idx,'potion'),
+    activePokemon(Poke, HP, ATK, DEF, Level),
+    hp(Poke, HPin),
+    MaxHP is HPin + (2 * (Level - 1)),
+    TempHP is HP + round(0.2 * MaxHP),
+    NewHP is min(TempHP, MaxHP),
+    retract(activePokemon(Poke, HP, ATK, DEF, Level)),
+    assertz(activePokemon(Poke, NewHP, ATK, DEF, Level)),
+    del(Idx),!.
+useItem(Idx):-
+    bukaTas(Idx,'Super Potion'),
+    activePokemon(Poke, HP, ATK, DEF, Level),
+    hp(Poke, HPin),
+    MaxHP is HPin + (2 * (Level - 1)),
+    TempHP is HP + round(0.5 * MaxHP),
+    NewHP is min(TempHP, MaxHP),
+    retract(activePokemon(Poke, HP, ATK, DEF, Level)),
+    assertz(activePokemon(Poke, NewHP, ATK, DEF, Level)),
+    del(Idx),!.
+useItem(Idx):-
+    bukaTas(Idx,'Hyper Potion'),
+    activePokemon(Poke, HP, ATK, DEF, Level),
+    hp(Poke, HPin),
+    MaxHP is HPin + (2 * (Level - 1)),
+    NewHP is  MaxHP,!.
+    retract(activePokemon(Poke, HP, ATK, DEF, Level)),
+    assertz(activePokemon(Poke, NewHP, ATK, DEF, Level)),
+    del(Idx),!.
+useItem(Idx):-
+    bukaTas(Idx,Nope),
+    write('You can\'t use that item!'),  nl, !.
+
+        
