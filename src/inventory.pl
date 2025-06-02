@@ -5,9 +5,9 @@
 
 % inv([[pokeball,raichu,100],[pokeball,charmander,0,12,15,15,100],[pokeball,squirtle,40,12,15,15,1],[pokeball,pidgey,40,12,15,15,2],[pokeball,charmeleon,40,12,15,15,10000]]).
 % party(1, [charmander,0,12,15,15],2).
-% party(2, [squirtle,40,12,15,15],3).
-% party(3, [pidgey,40,12,15,15],4).
-% party(4, [charmeleon,40,12,15,15],5).
+% party(2, [squirtle,0,12,15,15],3).
+% party(3, [pidgey,0,12,15,15],4).
+% party(4, [charmeleon,0,12,15,15],5).
 
 append([],X,X).
 append([X|Y],Z,[X|W]) :- append(Y,Z,W). 
@@ -259,8 +259,27 @@ naikLevel([Name, HP, ATK, DEF, Level],Exp,[Name, NewHP, NewATK, NewDEF, NewLevel
     NewATK is ATK + 1,
     NewDEF is DEF + 1,
     NewExp is Exp + ExpPlus - ExpNeeded,!.
-    
-buangParty:-
+
+buangParty(Win):-
+    Win is 0,
+    party(1,[Name, HP, ATK, DEF, Level],Idx1),
+    party(2,[Name2, HP2, ATK2, DEF2, Level2],Idx2),
+    party(3,[Name3, HP3, ATK3, DEF3, Level3],Idx3),
+    party(4,[Name4, HP4, ATK4, DEF4, Level4],Idx4),
+    bukaTas(Idx1,[pokeball,_, _, _, _, _,Exp]),
+    bukaTas(Idx2,[pokeball,_, _, _, _, _,Exp2]),
+    bukaTas(Idx3,[pokeball,_, _, _, _, _,Exp3]),
+    bukaTas(Idx4,[pokeball,_, _, _, _, _,Exp4]),
+    updatepokemon([Name, HP, ATK, DEF, Level,Exp],Idx1),
+    updatepokemon([Name2, HP2, ATK2, DEF2, Level2,Exp2],Idx2),
+    updatepokemon([Name3, HP3, ATK3, DEF3, Level3,Exp3],Idx3),
+    updatepokemon([Name4, HP4, ATK4, DEF4, Level4,Exp4],Idx4),
+    retract(party(1,Poke1,Idx1)),
+    retract(party(2,Poke2,Idx2)),
+    retract(party(3,Poke3,Idx3)),
+    retract(party(4,Poke4,Idx4)),!.
+buangParty(Win):-
+    Win is 1,
     party(1,Poke1,Idx1),
     party(2,Poke2,Idx2),
     party(3,Poke3,Idx3),
@@ -284,7 +303,7 @@ buangParty:-
     retract(party(1,Poke1,Idx1)),
     retract(party(2,Poke2,Idx2)),
     retract(party(3,Poke3,Idx3)),
-    retract(party(4,Poke4,Idx4)).
+    retract(party(4,Poke4,Idx4)),!.
     
 
 switchParty(Idx,Success):-
