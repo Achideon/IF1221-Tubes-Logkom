@@ -345,11 +345,7 @@ print_list([H|T]) :-
     write(', '), write(H), nl,
     print_list(T).
 
-start:-
-    write('What is your name (input ends with.) : '),
-    read(Name),
-    write('Hi '), write(Name), write('!'), nl,
-    write('Welcome to POKEMON!'), nl,
+start_map:-
     gen_map(Map),
     gen_coord(Coords),
     gen_pokemon(Coords),
@@ -377,4 +373,3 @@ start:-
     assertz(move_left(20)),  
 
     infomap.
-

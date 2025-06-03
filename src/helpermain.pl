@@ -8,7 +8,7 @@ typing_effect([]).
 typing_effect([H|T]) :-
     put_code(H),            
     flush_output,           
-    sleep(0.07),              
+    sleep(0.09),              
     typing_effect(T).
 
 type_string(Atom) :-
