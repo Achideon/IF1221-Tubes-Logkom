@@ -53,9 +53,9 @@ showmap :- infomap.
 
 init_inventory(P1, P2) :-
     \+ inv(_),
-    hp(P1, HP1),
-    hp(P2, HP2),
-    assertz(inv([[pokeball, HP1, P1], [pokeball, HP2, P2]])).
+    pokemon(P1, Rarity, Tipe, LevelAwal, HP1, Attack, Defence, EvolusiLevel, Evolusike, Skill1, Skill2),
+    pokemon(P2, Rarity2, Tipe2, LevelAwal2, HP2, Attack2, Defence2, EvolusiLevel2, Evolusike2, Skill12, Skill22),
+    assertz(inv([[pokeball,P1 ,HP1,Attack,Defence,1,0], [pokeball,P2, HP2,Attack2,Defence2,1,0],[pokeball,-,-,-,-,-,-],[pokeball,-,-,-,-,-,-],[pokeball,-,-,-,-,-,-],[pokeball,-,-,-,-,-,-],[pokeball,-,-,-,-,-,-],[pokeball,-,-,-,-,-,-],[pokeball,-,-,-,-,-,-],[pokeball,-,-,-,-,-,-],[pokeball,-,-,-,-,-,-],[pokeball,-,-,-,-,-,-],[pokeball,-,-,-,-,-,-],[pokeball,-,-,-,-,-,-],[pokeball,-,-,-,-,-,-],[pokeball,-,-,-,-,-,-],[pokeball,-,-,-,-,-,-],[pokeball,-,-,-,-,-,-],[pokeball,-,-,-,-,-,-]])).
 
 showbag :- printTas.
 
