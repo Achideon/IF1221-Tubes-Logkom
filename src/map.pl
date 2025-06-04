@@ -1,4 +1,5 @@
 
+
 /*================== MAP =================*/
 :- include('inventory.pl').
 :- include('helpermain.pl').
@@ -185,8 +186,12 @@ moveTop:- move(-1, 0).
 moveDown:- move(1, 0).
 
 move(_, _) :-
-    move_left(0), !,
+    move_left(1), !,
     mewtwob, fail.
+
+move(_,_) :-
+    move_left(8), !,
+    story2, fail.
 
 move(X, Y) :-
     move_left(MovesLeft),
@@ -249,7 +254,8 @@ move(_, _) :-
              write('You are encountering a pokemon, you can\'t move!'), nl,
              choose_options
         ; write('Cannot move in that direction!'), nl
-    ).
+    ),
+    !, fail.  
 
 battle:-
     player_pos(X, Y),
@@ -373,3 +379,5 @@ start_map:-
     assertz(move_left(20)),  
 
     infomap.
+
+

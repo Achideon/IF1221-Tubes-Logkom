@@ -4,6 +4,7 @@
 
 :- dynamic(effect/2).
 :- dynamic(defStatus/2).
+:- dynamic(endbattle_done/0).
 
 :- dynamic(party/3).
 :- dynamic(activePokemon/5).
@@ -475,7 +476,17 @@ poke_attack(Player):-
             retract(activePokemon(_,_,_,_,_)),
             assertz(activePokemon(NameX,HPX,AtkX,DefX,LevelX)),
             retract(enemyPokemon(_,_,_,_,_)),
-            assertz(enemyPokemon(NameY,NewHPY,AtkY,DefY,LevelY))
+            assertz(enemyPokemon(NameY,NewHPY,AtkY,DefY,LevelY)),
+
+                (
+                    NameY == mewtwo,
+                    NewHPY =< 100,
+                    \+ mewtwo_warning_shown ->
+                        assertz(mewtwo_warning_shown),
+                        nl, mid_fight
+                    ; true
+                 )
+
         ; 
             retract(enemyPokemon(_,_,_,_,_)),
             assertz(enemyPokemon(NameX,HPX,AtkX,DefX,LevelX)),
@@ -569,7 +580,17 @@ poke_skill(Player, SName):-
             retract(activePokemon(_,_,_,_,_)),
             assertz(activePokemon(NameX,NewHPX,AtkX,DefX,LevelX)),
             retract(enemyPokemon(_,_,_,_,_)),
-            assertz(enemyPokemon(NameY,NewHPY,NewAtkY,DefY,LevelY))
+            assertz(enemyPokemon(NameY,NewHPY,NewAtkY,DefY,LevelY)),
+
+                (
+                    NameY == mewtwo,
+                    NewHPY =< 100,
+                    \+ mewtwo_warning_shown ->
+                        assertz(mewtwo_warning_shown),
+                        nl, mid_fight
+                    ; true
+                )
+
         ; 
             retract(enemyPokemon(_,_,_,_,_)),
             assertz(enemyPokemon(NameX,NewHPX,AtkX,DefX,LevelX)),
@@ -577,3 +598,4 @@ poke_skill(Player, SName):-
             assertz(activePokemon(NameY,NewHPY,NewAtkY,DefY,LevelY))
     ).
     
+

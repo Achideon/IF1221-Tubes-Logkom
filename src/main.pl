@@ -1,6 +1,7 @@
 :- dynamic(game_started/0).
 :- dynamic(clear/0).
 :- dynamic(init_inventory/2).
+:- dynamic(player_name/1).
 :- initialization(main).
 :- include('map.pl').
 :- include('facts.pl').
@@ -8,6 +9,7 @@
 :- include('ascii.pl').
 :- include('mewtwo.pl').
 :- include('helpermain.pl').
+:- include('battle.pl').
 
 
 
@@ -60,17 +62,16 @@ init_inventory(P1, P2) :-
 showbag :- printTas.
 
 game_loop :-
-    repeat, 
     write('> '),
-    read(Command), (
-        Command = quit -> 
-            clear, type_string('Exiting Game. . .'), sleep(1), nl, quit
-            ;
-            catch(call(Command), _ , (type_string('Command Tidak dikenali.'), nl
-            )
+    read(Command),
+    (
+        catch(call(Command), error(_, _), (
+            type_string('Command menyebabkan error!'), nl
+        ))
+    ->  true
+    ;   type_string('Command Tidak dikenali.'), nl
     ),
-        fail
-    ).
+    game_loop.
 
 
 
@@ -91,7 +92,7 @@ story1 :-
     ascii_professoroak, nl,
     write('Professor Oak :'), type_string(' Oh hi there young fellow! may i ask, who you might be?'),
     write('Name :  '),
-    read(Name), clear,
+    read(Name), assertz(player_name(Name)),clear,
     ascii_professoroak, nl,
     write('Professor Oak : '), write('Hi '), write(Name), write('!'), nl, sleep(2),
     type_string('Welcome to POKEMON!'), nl, clear, nl, nl,
@@ -203,7 +204,7 @@ skip1 :-
     \+ game_started,
     ascii_logo,
     assertz(game_started),
-    write('Enter your name: '), read(Name),
+    write('Enter your name: '), read(Name), assertz(player_name(Name)),
     commons(CommonPokemons),
     print_list(CommonPokemons),
     write('Select your first starter Pokemon: '),
@@ -222,6 +223,24 @@ skip1 :-
     game_loop.
 
 
-
+story2 :-
+    player_name(Name),
+     clear, nl, nl,
+     write(Name), write(' : '), type_string('Okay I think im getting a hang of this'),
+     write(Name), write(' : '), type_string('I think I finally get it, why a lot of my relatives chose to be pokemon trainers'),
+     write(Name), write(' : '), type_string('I wish they could see me now. . .'),
+     clear,
+     sleep(1), write('.'), flush_output,
+     sleep(1), write('.'), flush_output,
+     sleep(1), write('.'), flush_output,
+     sleep(1), write('.'), nl, clear, nl,
+     type_string('=== BACKSTORY UNLOCKED! ==='),
+     ascii_fire, sleep(3),
+     write(Name), write(' : '), type_string('Mom?'),
+     write(Name), write(' : '), type_string('Dad?'),
+     write(Name), write(' : '), type_string('Grandpa?'),
+     write(Name), write(' : '), type_string('Where are you guys?'),
+     type_string('* Crying *'), clear,
+     game_loop.
 
 
