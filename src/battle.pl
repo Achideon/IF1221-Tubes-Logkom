@@ -1,6 +1,5 @@
 :- include('facts.pl').
 :- include('inventory.pl').
-:- include('map.pl').
 
 :- dynamic(effect/2).
 :- dynamic(defStatus/2).
@@ -16,26 +15,25 @@
 :- dynamic(stunChance/1).
 % activePokemon(Name, HP, ATK, DEF, Level)
 % enemyPokemon(Name, HP, ATK, DEF, Level)
+hitungMaxHP(Counts):-
+    \+party(Counts, [Name, HP,_,_,Level], IdxTas),!.
+hitungMaxHP(Counts):-
+    party(Counts, [Name, HP,_,_,Level], IdxTas), pokemon(Name,_,_,_,HPBase,_,_,_,_,_,_), HPMax is HPBase + (2 * Level) - 2,
+    assertz(maxHP(Counts, HPMax1)),
+    Counts1 is Counts + 1,
+    hitungMaxHP(Counts1),!.
 
 startbattle:-
     % assertz(party(1, [charmander, 59,27,22,13], 1)), % PLACEHOLDER
     % assertz(party(2, [wartortle, 70,27,30,16], 2)), % PLACEHOLDER
     % assertz(party(3, [pikachu, 52,27,21,12], 3)), % PLACEHOLDER
     % assertz(party(4, [snorlax, 90,40,30,11], 4)), % PLACEHOLDER
-    party(1, [Name1, HP1,_,_,Level1], IdxTas1), pokemon(Name1,_,_,_,HPBase1,_,_,_,_,_,_), HPMax1 is HPBase1 + (2 * Level1) - 2,
-    party(2, [Name2, HP2,_,_,Level2], IdxTas2), pokemon(Name2,_,_,_,HPBase2,_,_,_,_,_,_), HPMax2 is HPBase2 + (2 * Level2) - 2,
-    party(3, [Name3, HP3,_,_,Level3], IdxTas3), pokemon(Name3,_,_,_,HPBase3,_,_,_,_,_,_), HPMax3 is HPBase3 + (2 * Level3) - 2,
-    party(4, [Name4, HP4,_,_,Level4], IdxTas4), pokemon(Name4,_,_,_,HPBase4,_,_,_,_,_,_), HPMax4 is HPBase4 + (2 * Level4) - 2,
-    assertz(maxHP(1, HPMax1)),
-    assertz(maxHP(2, HPMax2)),
-    assertz(maxHP(3, HPMax3)),
-    assertz(maxHP(4, HPMax4)),
-    assertz(activeIndex(0)),
-    choosePokemon(Return),
+    hitungMaxHP(1),
+    %assertz(activeIndex(0)),
     % assertz(enemyPokemon(articuno,88,42,49,15)), % PLACEHOLDER
     enemyPokemon(NameY,HPY,_,_,_),
     assertz(maxEnemyHP(HPY)), 
-    write('SENTOKASIHIIIIIIII!!!!!!!!!'), nl, nl,
+    nl, write('SENTOKASIHIIIIIIII!!!!!!!!!'), nl, nl,
     printStatus,
 
     % set everything to 0
@@ -79,7 +77,9 @@ lifeCheck(Player, Continue):-
         ;
         HPX =< 0, HPY > 0 ->
             write(NameX), write(' is down!'), nl,
-            choosePokemon(Continue),
+            activeIndex(Idx),
+            revert(party(Idx, [-, 0, 0, 0, 0], _)),
+            chooseActive,
             (
                 Continue == 1 -> write('(Player\'s turn.)'), nl
                 ; true
@@ -92,33 +92,33 @@ lifeCheck(Player, Continue):-
         ; true
     ).
 
-choosePokemon(Continue):-
-    party(1, [Name1, HP1,_,_,Level1], IdxTas1),
-    party(2, [Name2, HP2,_,_,Level2], IdxTas2),
-    party(3, [Name3, HP3,_,_,Level3], IdxTas3),
-    party(4, [Name4, HP4,_,_,Level4], IdxTas4),
-    (
-        HP1 =< 0, HP2 =< 0, HP3 =< 0, HP4 =< 0 ->
-            write('No other pokemon to switch anymore!'), nl,
-            Continue is 0
-        ;   
-            Continue is 1,
-            write('Choose your pokemon: '), nl, nl,
-            (Name1 \== kosong -> write('1. '), write(Name1), write(' [HP = '), write(HP1), write(']'); true), nl,
-            (Name2 \== kosong -> write('2. '), write(Name2), write(' [HP = '), write(HP2), write(']'); true), nl,
-            (Name3 \== kosong -> write('3. '), write(Name3), write(' [HP = '), write(HP3), write(']'); true), nl,
-            (Name4 \== kosong -> write('4. '), write(Name4), write(' [HP = '), write(HP4), write(']'); true), nl,
-            read(Idx),
-            switchParty(Idx, Success),
-            (
-                Success == 1 ->
-                    retract(activeIndex(_)),
-                    assertz(activeIndex(Idx))
-                ;
-                    party(Idx, [Name,_,_,_,_], IdxTas),
-                    choosePokemon(Return)
-            )
-    ).
+% choosePokemon(Continue):-
+%     party(1, [Name1, HP1,_,_,Level1], IdxTas1),
+%     party(2, [Name2, HP2,_,_,Level2], IdxTas2),
+%     party(3, [Name3, HP3,_,_,Level3], IdxTas3),
+%     party(4, [Name4, HP4,_,_,Level4], IdxTas4),
+%     (
+%         HP1 =< 0, HP2 =< 0, HP3 =< 0, HP4 =< 0 ->
+%             write('No other pokemon to switch anymore!'), nl,
+%             Continue is 0
+%         ;   
+%             Continue is 1,
+%             write('Choose your pokemon: '), nl, nl,
+%             (Name1 \== kosong -> write('1. '), write(Name1), write(' [HP = '), write(HP1), write(']'); true), nl,
+%             (Name2 \== kosong -> write('2. '), write(Name2), write(' [HP = '), write(HP2), write(']'); true), nl,
+%             (Name3 \== kosong -> write('3. '), write(Name3), write(' [HP = '), write(HP3), write(']'); true), nl,
+%             (Name4 \== kosong -> write('4. '), write(Name4), write(' [HP = '), write(HP4), write(']'); true), nl,
+%             read(Idx),
+%             switchParty(Idx, Success),
+%             (
+%                 Success == 1 ->
+%                     retract(activeIndex(_)),
+%                     assertz(activeIndex(Idx))
+%                 ;
+%                     party(Idx, [Name,_,_,_,_], IdxTas),
+%                     choosePokemon(Return)
+%             )
+%     ).
 
 damage(SPow, AtkX, DefY, ModifierTipe, Return):-
     % Damage = (PowerSkil * ATKPenyerang / DEFBertahan * 1/5 ) * ModifierTipe
@@ -239,7 +239,7 @@ attack:-
     lifeCheck(1, Continue),
     (
         Continue == 1 -> 
-            random(3, 4, Act),
+            random(1, 4, Act),
             enemyturn(Act)
         ; endbattle
     ).
@@ -262,7 +262,7 @@ defend:-
     lifeCheck(1, Continue),
     (
         Continue == 1 -> 
-            random(3, 4, Act),
+            random(1, 4, Act),
             enemyturn(Act)
         ; endbattle
     ).
@@ -292,7 +292,7 @@ choose_skill(Num):-
             lifeCheck(1, Continue),
             (
                 Continue == 1 -> 
-                    random(3, 4, Act),
+                    random(1, 4, Act),
                     enemyturn(Act)
                 ; endbattle
             )
@@ -304,7 +304,7 @@ choose_skill(Num):-
             lifeCheck(1, Continue),
             (
                 Continue == 1 -> 
-                    random(3, 4, Act),
+                    random(1, 4, Act),
                     enemyturn(Act)
                 ; endbattle
             )

@@ -2,7 +2,7 @@
 /*================== MAP =================*/
 :- include('inventory.pl').
 :- include('helpermain.pl').
-
+:- include('battle.pl').
 /*Facts*/
 pokemons([pikachu, geodude, snorlax, articuno]).
 commons([charmander, squirtle, pidgey]).
@@ -247,7 +247,8 @@ chooseActive:-
     printParty(1),
     write('Choose the index of the pokemon to be active (1-4): '),
     read(Idx),
-    switchParty(Idx, X).
+    switchParty(Idx, X),
+    assertz(activeIndex(Idx)).
 
 
 check_dupe_index(Idx, [Idx|_], true) :-
@@ -364,7 +365,11 @@ battle:-
     !, chooseActive,
     write('Entered a battle with '), write(Pokemon), write('!'),
     retract(battleStatus(_)),
-    assertz(battleStatus(1)), !.
+    assertz(battleStatus(1)), 
+    retractall(enemyPokemon(_, _, _, _, _)),
+    assertz(enemyPokemon(Pokemon, NewHP, NewATK, NewDEF, Pokelvl)),
+    startbattle,
+    !.
     % pass in (NewHP, NewATK, NewDEF, Pokelvl, Pokemon)
 battle:-
     battleStatus(Status),
