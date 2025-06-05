@@ -1,9 +1,13 @@
+:- dynamic(mewtwo_warning_shown/0).
+:- include('main.pl').
 :- include('map.pl').
 :- include('ascii.pl').
 :- include('helpermain.pl').
+:- include('battle.pl').
 
 
 mewtwob :- 
+    player_name(Name),
     clear, 
     type_string('Hey...'),
     type_string('WHATS GOING ON?????'),
@@ -30,7 +34,8 @@ mewtwob :-
     type_string('MewTwo : HEHEHEHEHEHEEHHEHEHEH'), 
     type_string('MewTwo : then BRING IT ON!!!!!'), 
     clear, sleep(0.5),
-    ascii_fight.
+    ascii_fight, sleep(2), clear,
+    start_mewtwo_battle.
 
 
 mid_fight :-
@@ -113,7 +118,47 @@ end_game :-
     type_string('SLASH'),
     clear, nl, nl,
     ascii_end, sleep(2),
-    clear,
-    credits.
+    clear.
     
 
+start_mewtwo_battle :-
+    retractall(endbattle_done),
+    retractall(party(_,_,_)),
+    retractall(maxHP(_,_)),
+    retractall(activeIndex(_)),
+    retractall(activePokemon(_,_,_,_,_)),
+    retractall(enemyPokemon(_,_,_,_,_)),
+    retractall(maxEnemyHP(_)),
+
+    % contoh party pemain (bisa kamu ganti sesuai hasil game)
+     % assertz(party(1, [charmeleon, 70,28,18,16], 1)),
+     % assertz(party(2, [wartortle, 75,25,32,16], 2)),
+     % assertz(party(3, [pikachu, 62,27,21,12], 3)),
+     % assertz(party(4, [snorlax, 100,40,30,11], 4)),
+
+    % hitung max HP masing-masing
+    forall(
+        party(Idx, [Name, _, _, _, Level], _),
+        (
+            pokemon(Name, _, _, _, HPBase, _, _, _, _, _, _),
+            MaxHP is HPBase + (2 * Level) - 2,
+            assertz(maxHP(Idx, MaxHP))
+        )
+    ),
+
+    % set musuh: Mewtwo
+    assertz(enemyPokemon(mewtwo, 250, 300, 250, 20)),
+    assertz(maxEnemyHP(250)),
+
+    % pilih Pokémon aktif
+    assertz(activeIndex(1)),
+    party(1, [NameX, HPX, AtkX, DefX, LevelX], _),
+    assertz(activePokemon(NameX, HPX, AtkX, DefX, LevelX)),
+
+    % status awal
+    assertz(defStatus(0, 0)),
+    assertz(defStatus(0, 1)),
+    assertz(stunChance(0)),
+
+    write('⚠ FINAL BATTLE: MELAWAN MEWTWO ⚠'), nl,
+    printStatus.

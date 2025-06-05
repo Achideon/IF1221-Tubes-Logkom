@@ -8,7 +8,7 @@ typing_effect([]).
 typing_effect([H|T]) :-
     put_code(H),            
     flush_output,           
-    sleep(0.07),              
+    sleep(0.09),              
     typing_effect(T).
 
 type_string(Atom) :-
@@ -36,17 +36,7 @@ show_logo_lines([H|T]) :-
     sleep(0.1),
     show_logo_lines(T).
 
-print_utf8_lines([]).
-print_utf8_lines([Line | Rest]) :-
-    string_codes(Line, Codes),  % ubah string jadi list of UTF-8 codes
-    print_codes(Codes),
-    nl,
-    print_utf8_lines(Rest).
 
-print_codes([]).
-print_codes([Code | Rest]) :-
-    put_code(Code),             % menulis karakter UTF-8 langsung
-    print_codes(Rest).
 
 
 
