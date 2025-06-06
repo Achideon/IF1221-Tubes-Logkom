@@ -4,15 +4,15 @@
 :- dynamic(pokemon/11).
 % pokemon(Nama, Rarity, Tipe, LevelAwal, HP, Attack, Defence, EvolusiLevel, Evolusike, Skill1, Skill2).
 % =================================================================
-pokemon(charmander, common, fire, 5, 35, 15, 10, 15, charmeleon, scratch, ember).
-pokemon(squirtle, common, water, 5, 40, 12, 15, 15, wartortle, tackle, water_gun).
-pokemon(pidgey, common, flying, 5, 30, 14, 10, 0, none, tackle, gust).
-pokemon(charmeleon, common, fire, 16, 45, 16, 11, 0, none, ember, fire_spin).
-pokemon(wartortle, common, water, 16, 50, 13, 16, 0, none, water_gun, bubble).
-pokemon(pikachu, rare, electric, 5, 30, 16, 10, 0, none, thunder_shock, quick_attack).
-pokemon(geodude, rare, rock, 5, 30, 20, 25, 0, none, tackle, rock_throw).
-pokemon(snorlax, epic, normal, 5, 70, 30, 20, 0, none, tackle, rest).
-pokemon(articuno, legendary, ice, 5, 60, 28, 35, 0, none, gust, ice_shard).
+pokemon(charmander, common, fire, 1, 35, 15, 10, 10, charmeleon, scratch, ember).
+pokemon(squirtle, common, water, 1, 40, 12, 15, 10, wartortle, tackle, water_gun).
+pokemon(pidgey, common, flying, 1, 30, 14, 10, 0, none, tackle, gust).
+pokemon(charmeleon, common, fire, 10, 53, 24, 19, 0, none, ember, fire_spin).
+pokemon(wartortle, common, water, 10, 58, 21, 24, 0, none, water_gun, bubble).
+pokemon(pikachu, rare, electric, 1, 30, 16, 10, 0, none, thunder_shock, quick_attack).
+pokemon(geodude, rare, rock, 1, 30, 20, 25, 0, none, tackle, rock_throw).
+pokemon(snorlax, epic, normal, 1, 70, 30, 20, 0, none, tackle, rest).
+pokemon(articuno, legendary, ice, 1, 60, 28, 35, 0, none, gust, ice_shard).
 pokemon(mewtwo, legendary, psychic, 20, 250, 300, 250, 0, none, psychic_blast, mind_shock).
 
 
