@@ -251,7 +251,6 @@ chooseActive:-
     switchParty(Idx, X),
     assertz(activeIndex(Idx)).
 
-
 check_dupe_index(Idx, [Idx|_], true) :-
     write('You already have that pokemon in your party!'), nl, !.
 check_dupe_index(Idx, [_|Rest], Res) :-
@@ -387,6 +386,33 @@ battle:-
         ;   
             write('What are you fighting? the air?!'), nl
     ).
+
+catch_win:-
+    player_pos(X, Y),
+    pokemon_tile(X, Y, Pokemon),
+    enemylevel(Pokelvl),
+    pokemon(Pokemon, _, _, _, HP, ATK, DEF, LVLEVO, EVO),
+    NewATK is ATK + (1 * (Pokelvl - 1)),
+    NewHP is HP + (2 * (Pokelvl - 1)),
+    NewDEF is DEF + (1 * (Pokelvl - 1)),
+    (
+    (Pokelvl > LVLEVO, EVO \= none) ->
+        NewPokeName = EVO
+        ;   NewPokeName = Pokemon
+    ),
+    insertPokemon([Pokemon,NewHP, NewATK, NewDEF, Pokelvl, 0]),
+    write("You have defeated "), write(Pokemon), nl,
+    write('SUCCESS!, you captured '), write(Pokemon), write(' [Lvl. '), write(Pokelvl), write('] !'), nl,
+    curr_tile(CurrTile),
+    (
+        CurrTile = ' C '->
+            retract(curr_tile(CurrTile)),
+            assertz(curr_tile(' . '))
+        ; true
+    ),
+    retract(pokemon_tile(X, Y, Pokemon)),
+    retractall(encountered(_)),
+    assertz(encountered(false)).
 
 catch:-
     player_pos(X, Y),
