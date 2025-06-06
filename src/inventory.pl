@@ -4,10 +4,10 @@
 :- include('facts.pl').
 
 % inv([[pokeball,raichu,100],[pokeball,charmander,0,12,15,15,1000],[pokeball,squirtle,40,12,15,15,1],[pokeball,pidgey,40,12,15,15,2],[pokeball,charmeleon,40,12,15,15,10000]]).
-party(1, [charmander,0,12,15,15],2).
-party(2, [squirtle,0,12,15,15],3).
-party(3, [pidgey,0,12,15,15],4).
-party(4, [pidgey,0,12,15,15],4).
+% party(1, [charmander,0,12,15,15],2).
+% party(2, [squirtle,0,12,15,15],3).
+% party(3, [pidgey,0,12,15,15],4).
+% party(4, [pidgey,0,12,15,15],4).
 
 append([],X,X).
 append([X|Y],Z,[X|W]) :- append(Y,Z,W). 
@@ -76,9 +76,9 @@ heal :-
     write('All Pokemon healed to max HP at PokeCenter!'), nl.
 
 heal_all([], _, []).
-heal_all([[pokeball,-, HP, ATK, DEF, Level,_] | Rest], Mode, [[pokeball,-, NewHP, ATK, DEF, Level,_]| RestHealed]) :-
+heal_all([[pokeball,-, HP, ATK, DEF, Level,Exp] | Rest], Mode, [[pokeball,-, NewHP, ATK, DEF, Level,Exp]| RestHealed]) :-
     heal_all(Rest, Mode, RestHealed).
-heal_all([[pokeball,Name, HP, ATK, DEF, Level,_] | Rest], Mode, [[pokeball,Name, NewHP, ATK, DEF, Level,_]| RestHealed]) :-
+heal_all([[pokeball,Name, HP, ATK, DEF, Level,Exp] | Rest], Mode, [[pokeball,Name, NewHP, ATK, DEF, Level,Exp]| RestHealed]) :-
     hp(Poke, HPin),
     MaxHP is HPin + (2 * (Level - 1)),
     ( 

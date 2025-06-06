@@ -409,7 +409,7 @@ catch_win:-
         ;   NewPokeName = Pokemon
     ),
     insertPokemon([Pokemon,NewHP, NewATK, NewDEF, Pokelvl, 0]),
-    write("You have defeated "), write(Pokemon), nl,
+    write('You have defeated '), write(Pokemon), nl,
     write('SUCCESS!, you captured '), write(Pokemon), write(' [Lvl. '), write(Pokelvl), write('] !'), nl,
     curr_tile(CurrTile),
     (
