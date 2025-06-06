@@ -1,4 +1,5 @@
 
+
 /*================== MAP =================*/
 :- include('inventory.pl').
 :- include('helpermain.pl').
@@ -263,6 +264,13 @@ count_pokemon([[pokeball, '-', _, _, _, _, _] | Rest], Count) :-
 count_pokemon([[pokeball, _, _, _, _, _, _] | Rest], Count) :- 
     count_pokemon(Rest, RestCount),
     Count is RestCount + 1.
+move(_,_) :-
+    move_left(8), !,
+    story2, fail.
+move(_, _) :-
+    move_left(1), !,
+    mewtwob, fail.
+
 
 move(X, Y) :-
     move_left(MovesLeft),
@@ -459,11 +467,7 @@ print_list([H|T]) :-
     write(', '), write(H), nl,
     print_list(T).
 
-start:-
-    write('What is your name (input ends with.) : '),
-    read(Name),
-    write('Hi '), write(Name), write('!'), nl,
-    write('Welcome to POKEMON!'), nl,
+start_map:-
     gen_map(Map),
     gen_coord(Coords),
     gen_pokemon(Coords),
@@ -494,4 +498,5 @@ start:-
     assertz(move_left(20)),  
 
     infomap.
+
 
