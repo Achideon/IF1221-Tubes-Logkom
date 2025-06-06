@@ -3,7 +3,7 @@
 /*================== MAP =================*/
 :- include('inventory.pl').
 :- include('helpermain.pl').
-:- include('battle.pl').
+
 /*Facts*/
 pokemons([pikachu, geodude, snorlax, articuno]).
 commons([charmander, squirtle, pidgey]).

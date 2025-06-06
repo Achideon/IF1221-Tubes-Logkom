@@ -1,5 +1,4 @@
 :- dynamic(mewtwo_warning_shown/0).
-:- include('main.pl').
 :- include('map.pl').
 :- include('ascii.pl').
 :- include('helpermain.pl').

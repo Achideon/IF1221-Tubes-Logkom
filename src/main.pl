@@ -3,14 +3,12 @@
 :- dynamic(init_inventory/2).
 :- dynamic(player_name/1).
 :- initialization(main).
-:- include('battle.pl').
 :- include('map.pl').
 :- include('facts.pl').
 :- include('inventory.pl').
 :- include('ascii.pl').
 :- include('mewtwo.pl').
 :- include('helpermain.pl').
-:- include('battle.pl').
 
 
 % ==== START GAME ====
