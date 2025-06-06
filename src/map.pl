@@ -246,6 +246,7 @@ printParty(Count):-
 chooseActive(Continue):-
     cekHidup(1, Continue), Continue is 0,!.
 chooseActive(Continue):-
+    write('Switch pokemon!'), nl,
     write('Your current party: '), nl, 
     printParty(1),
     write('Choose the index of the pokemon to be active (1-4): '),
@@ -256,8 +257,7 @@ chooseActive(Continue):-
             Continue is 1
         ;
             chooseActive(Continue)
-    ),
-    assertz(activeIndex(Idx)),!.
+    ),!.
 
 check_dupe_index(Idx, [Idx|_], true) :-
     write('You already have that pokemon in your party!'), nl, !.
@@ -319,6 +319,7 @@ move(X, Y) :-
         PokemonToFight \= '_' ->
         hp(PokemonToFight, HP),
         random(1, 15, Pokelvl),
+        retract(enemylevel(_)),
         assertz(enemylevel(Pokelvl)),
         write('You encountered a wild '), write(PokemonToFight), write(' [Lvl. '), write(Pokelvl), write('] !'), nl,
         choose_options,
@@ -529,7 +530,8 @@ start_map:-
     assertz(curr_tile(' . ')),
     assertz(curr_map(RandMap)),
     assertz(player_pos(PX, PY)),
-    assertz(move_left(20)),  
+    assertz(move_left(20)), 
+    assertz(enemylevel(0)),
 
     infomap.
 

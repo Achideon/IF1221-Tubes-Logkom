@@ -307,6 +307,7 @@ switchParty(Idx2,Success):-
 switchParty(Idx2,Success):-
     party(Idx2,[Name2, HP2, ATK2, DEF2, Level2],IdxParty),
     activePokemon(Name, HP, ATK, DEF, Level),
+    integer(DEF),
     retract(activeIndex(_)),
     assertz(activeIndex(Idx2)),
     retract(party(Idx,[Name, X, ATK, DEF, Level],IdxParty2)),

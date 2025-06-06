@@ -101,7 +101,7 @@ playerTurn:-
 
 enemyTurn:-
     random(1, 4, Act),
-    sleep(2),
+    sleep(1),
     stunCheck(IsStunned),
     (
         IsStunned == 1 -> write('Enemy pokemon is paralyzed! Unable to attack'), nl
@@ -159,8 +159,13 @@ lifeCheck(Player, Continue):-
         ;
         HPX =< 0, HPY > 0 ->
             write(NameX), write(' is down!'), nl, nl,
+            retractall(stunChance(_)),
+            assertz(stunChance(0)),
+            (
+                dot(_,_,_) -> retractall(dot(_,_,_))
+                ; true
+            ),
             resetStat,
-            write('Switch pokemon!'),
             chooseActive(Continue),
             (
                 Continue == 1 -> write('(Player\'s turn.)'), nl
@@ -210,7 +215,7 @@ updateParty:-
 resetStat:-
     activeIndex(Idx),
     activePokemon(NameX, HPX, _, _, LevelX),
-    pokemon(_,_,_,BaseLvl,_,BaseAtk,BaseDef,_,_,_,_),
+    pokemon(NameX,_,_,BaseLvl,_,BaseAtk,BaseDef,_,_,_,_),
     party(Idx,_,IdxTas),
     AtkX is LevelX - BaseLvl + BaseAtk,
     DefX is LevelX - BaseLvl + BaseDef,
@@ -219,7 +224,7 @@ resetStat:-
 
 damage(SPow, AtkX, DefY, ModifierTipe, Return):-
     % Damage = (PowerSkil * ATKPenyerang / DEFBertahan * 1/5 ) * ModifierTipe
-    Return is SPow * ModifierTipe * AtkX / (DefY * 5).
+    Return is 5 * SPow * ModifierTipe * AtkX / DefY.
 
 calculateDOTandDEF(Player):-
     (
