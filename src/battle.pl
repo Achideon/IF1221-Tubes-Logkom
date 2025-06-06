@@ -224,7 +224,7 @@ resetStat:-
 
 damage(SPow, AtkX, DefY, ModifierTipe, Return):-
     % Damage = (PowerSkil * ATKPenyerang / DEFBertahan * 1/5 ) * ModifierTipe
-    Return is 5 * SPow * ModifierTipe * AtkX / DefY.
+    Return is SPow * ModifierTipe * AtkX / DefY * 5.
 
 calculateDOTandDEF(Player):-
     (

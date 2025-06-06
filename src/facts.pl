@@ -115,15 +115,6 @@ naik_level(Name) :-
 
 get_default_skills(Species, S1, S2) :-
     pokemon(Species, _, _, _, _, _, _, _, _, S1, S2).
-% Damage
-% ===========================================
-damage(Power, ATK, DEF, Modifier, Result) :-
-    Result is (Power * ATK / DEF * 0.2) * Modifier.
-
-% Modifier Tipe
-% ===========================================
-modifier_tipe(T1, T2, M) :- efektif(T1, T2, M), !.
-modifier_tipe(_, _, 1).
 
 % EXP butuh naik
 % ===========================================
