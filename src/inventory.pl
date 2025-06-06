@@ -298,6 +298,7 @@ switchParty(Idx,Success):-
 switchParty(Idx2,Success):-
     party(Idx2,[Name2, HP2, ATK2, DEF2, Level2],IdxParty),
     \+activePokemon(Name, HP, ATK, DEF, Level), 
+    assertz(activeIndex(Idx2)),
     assertz(activePokemon(Name2, HP2, ATK2, DEF2, Level2)),
 
     write(Name2), write('! i choose you'),write('!'), nl,
@@ -306,6 +307,8 @@ switchParty(Idx2,Success):-
 switchParty(Idx2,Success):-
     party(Idx2,[Name2, HP2, ATK2, DEF2, Level2],IdxParty),
     activePokemon(Name, HP, ATK, DEF, Level),
+    retract(activeIndex(_)),
+    assertz(activeIndex(Idx2)),
     retract(party(Idx,[Name, X, ATK, DEF, Level],IdxParty2)),
     assertz(party(Idx,[Name, HP, ATK, DEF, Level],IdxParty2)),
     retract(activePokemon(Name, HP, ATK, DEF, Level)),

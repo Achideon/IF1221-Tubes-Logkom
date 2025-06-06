@@ -45,6 +45,8 @@ startbattle:-
 endbattle :- 
     activePokemon(NameX,HPX,_,_,_),
     enemyPokemon(NameY,HPY,_,_,_),
+    calculateDOTandDEF(0),
+    calculateDOTandDEF(1),
     retractall(activePokemon(_,_,_,_,_)),
     retractall(enemyPokemon(_,_,_,_,_)),
     retractall(dot(_,_)),
@@ -53,8 +55,6 @@ endbattle :-
     retractall(maxEnemyHP(_)),
     retractall(maxHP(_,_)),
     retractall(activeIndex(_)),
-    calculateDOTandDEF(0),
-    calculateDOTandDEF(1),
     retractall(encountered(_)),
     assertz(encountered(false)),
     retractall(battleStatus(_)),
@@ -161,7 +161,7 @@ lifeCheck(Player, Continue):-
             write(NameX), write(' is down!'), nl, nl,
             resetStat,
             write('Switch pokemon!'),
-            chooseActive,
+            chooseActive(Continue),
             (
                 Continue == 1 -> write('(Player\'s turn.)'), nl
                 ; true
@@ -169,7 +169,7 @@ lifeCheck(Player, Continue):-
         ;
         HPY =< 0 ->
             Continue is 0,
-            write(NameY), write(' is down!'), nl, nl,
+            write(NameY), write(' is down!'), nl, nl
         ; true
     ).
 
@@ -322,6 +322,7 @@ defend:-
 skill:-
     nl, write('Choose the skill!'), nl,
     skillList,
+    write('Your skill: '),
     read(Num),
     choose_skill(Num).
 
