@@ -3,7 +3,7 @@
 /*================== MAP =================*/
 :- include('inventory.pl').
 :- include('helpermain.pl').
-:- include('battle.pl').
+
 /*Facts*/
 pokemons([pikachu, geodude, snorlax, articuno]).
 commons([charmander, squirtle, pidgey]).
@@ -242,15 +242,22 @@ printParty(Count):-
     party(Count, [Pokemon1, _, _, _, _], _), Count1 is Count + 1,
     write(Count),write('. '), write(Pokemon1), nl,
     printParty(Count1),!.
-    
-chooseActive:-
+
+chooseActive(Continue):-
+    cekHidup(1, Continue), Continue is 0,!.
+chooseActive(Continue):-
     write('Your current party: '), nl, 
     printParty(1),
     write('Choose the index of the pokemon to be active (1-4): '),
     read(Idx),
     switchParty(Idx, X),
-    assertz(activeIndex(Idx)).
-
+    (
+        X = 1 ->
+            Continue is 1
+        ;
+            chooseActive(Continue)
+    ),
+    assertz(activeIndex(Idx)),!.
 
 check_dupe_index(Idx, [Idx|_], true) :-
     write('You already have that pokemon in your party!'), nl, !.
@@ -370,7 +377,7 @@ battle:-
     % retract(partyIdx(_)),
     showbag,
     choose,
-    !, chooseActive,
+    !, chooseActive(Continue),
     write('Entered a battle with '), write(Pokemon), write('!'),
     retract(battleStatus(_)),
     assertz(battleStatus(1)), 
@@ -387,6 +394,33 @@ battle:-
         ;   
             write('What are you fighting? the air?!'), nl
     ).
+
+catch_win:-
+    player_pos(X, Y),
+    pokemon_tile(X, Y, Pokemon),
+    enemylevel(Pokelvl),
+    pokemon(Pokemon, _, _, _, HP, ATK, DEF, LVLEVO, EVO),
+    NewATK is ATK + (1 * (Pokelvl - 1)),
+    NewHP is HP + (2 * (Pokelvl - 1)),
+    NewDEF is DEF + (1 * (Pokelvl - 1)),
+    (
+    (Pokelvl > LVLEVO, EVO \= none) ->
+        NewPokeName = EVO
+        ;   NewPokeName = Pokemon
+    ),
+    insertPokemon([Pokemon,NewHP, NewATK, NewDEF, Pokelvl, 0]),
+    write("You have defeated "), write(Pokemon), nl,
+    write('SUCCESS!, you captured '), write(Pokemon), write(' [Lvl. '), write(Pokelvl), write('] !'), nl,
+    curr_tile(CurrTile),
+    (
+        CurrTile = ' C '->
+            retract(curr_tile(CurrTile)),
+            assertz(curr_tile(' . '))
+        ; true
+    ),
+    retract(pokemon_tile(X, Y, Pokemon)),
+    retractall(encountered(_)),
+    assertz(encountered(false)).
 
 catch:-
     player_pos(X, Y),

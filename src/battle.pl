@@ -1,5 +1,6 @@
 :- include('facts.pl').
 :- include('inventory.pl').
+:- include('map.pl').
 
 :- dynamic(effect/2).
 :- dynamic(defStatus/2).
