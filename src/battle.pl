@@ -80,7 +80,7 @@ lifeCheck(Player, Continue):-
             write(NameX), write(' is down!'), nl,
             activeIndex(Idx),
             revert(party(Idx, [-, 0, 0, 0, 0], _)),
-            chooseActive,
+            chooseActive(Continue),
             (
                 Continue == 1 -> write('(Player\'s turn.)'), nl
                 ; true

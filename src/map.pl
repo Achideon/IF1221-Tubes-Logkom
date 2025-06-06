@@ -242,14 +242,22 @@ printParty(Count):-
     party(Count, [Pokemon1, _, _, _, _], _), Count1 is Count + 1,
     write(Count),write('. '), write(Pokemon1), nl,
     printParty(Count1),!.
-    
-chooseActive:-
+
+chooseActive(Continue):-
+    cekHidup(1, Continue), Continue is 0,!.
+chooseActive(Continue):-
     write('Your current party: '), nl, 
     printParty(1),
     write('Choose the index of the pokemon to be active (1-4): '),
     read(Idx),
     switchParty(Idx, X),
-    assertz(activeIndex(Idx)).
+    (
+        X = 1 ->
+            Continue is 1
+        ;
+            chooseActive(Continue)
+    ),
+    assertz(activeIndex(Idx)),!.
 
 check_dupe_index(Idx, [Idx|_], true) :-
     write('You already have that pokemon in your party!'), nl, !.
@@ -369,7 +377,7 @@ battle:-
     % retract(partyIdx(_)),
     showbag,
     choose,
-    !, chooseActive,
+    !, chooseActive(Continue),
     write('Entered a battle with '), write(Pokemon), write('!'),
     retract(battleStatus(_)),
     assertz(battleStatus(1)), 

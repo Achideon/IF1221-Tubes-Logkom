@@ -4,9 +4,10 @@
 :- include('facts.pl').
 
 % inv([[pokeball,raichu,100],[pokeball,charmander,0,12,15,15,1000],[pokeball,squirtle,40,12,15,15,1],[pokeball,pidgey,40,12,15,15,2],[pokeball,charmeleon,40,12,15,15,10000]]).
-% party(1, [charmander,0,12,15,15],2).
-% party(2, [squirtle,0,12,15,15],3).
-% party(3, [pidgey,0,12,15,15],4).
+party(1, [charmander,0,12,15,15],2).
+party(2, [squirtle,0,12,15,15],3).
+party(3, [pidgey,0,12,15,15],4).
+party(4, [pidgey,0,12,15,15],4).
 
 append([],X,X).
 append([X|Y],Z,[X|W]) :- append(Y,Z,W). 
@@ -287,7 +288,8 @@ buangParty(Win,Count):-
     Count1 is Count + 1,
     buangParty(Win,Count1),!.
     
-
+switchParty(Idx,Success):-
+    cekHidup(1,Continue), Continue is 0,Success is 2,!.
 switchParty(Idx,Success):-
     party(Idx,[Name2, HP2, ATK2, DEF2, Level2],IdxParty),
     HP2 =< 0,
@@ -298,7 +300,7 @@ switchParty(Idx2,Success):-
     \+activePokemon(Name, HP, ATK, DEF, Level), 
     assertz(activePokemon(Name2, HP2, ATK2, DEF2, Level2)),
 
-    write('Choosing pokemon '), write(Name2), write('!'), nl, nl,
+    write(Name2), write('! i choose you'),write('!'), nl,
     
     Success is 1,!.
 switchParty(Idx2,Success):-
@@ -308,7 +310,7 @@ switchParty(Idx2,Success):-
     assertz(party(Idx,[Name, HP, ATK, DEF, Level],IdxParty2)),
     retract(activePokemon(Name, HP, ATK, DEF, Level)),
     assertz(activePokemon(Name2, HP2, ATK2, DEF2, Level2)),
-    write('Choosing pokemon '), write(Name2), write('!'), nl, nl,
+    write(Name2), write('! i choose you'),write('!'), nl,
     Success is 1,!.
 item(X,Y):-
     X is 1,
@@ -358,5 +360,17 @@ useItem(Idx):-
 useItem(Idx):-
     bukaTas(Idx,Nope),
     write('You can\'t use that item!'),  nl, !.
+cekHidup(1,Continue):-
+    \+party(1,[_, HP, _, _, _],_),Continue is 1,!.
+cekHidup(Count,Continue):-
+    party(Count,[_, HP, _, _, _],_),
+    HP > 0,Continue is 1,!. 
+cekHidup(Count,Continue):-
+    \+party(Count,[_, _, _, _, _],_),Continue is 0,!.
+cekHidup(Count,Continue):-
+    party(Count,[_, HP, _, _, _],_),
+    HP =< 0,Count1 is Count + 1,
+    cekHidup(Count1,Continue),!.
 
+    
         
