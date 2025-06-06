@@ -33,13 +33,14 @@ startbattle:-
     % assertz(enemyPokemon(articuno,88,42,49,15)), % PLACEHOLDER
     enemyPokemon(NameY,HPY,_,_,_),
     assertz(maxEnemyHP(HPY)), 
-    nl, write('SENTOKASIHIIIIIIII!!!!!!!!!'), nl, nl,
+    sleep(2), nl, write('SENTOKASIHIIIIIIII!!!!!!!!!'), nl, nl, sleep(2),
     printStatus,
 
     % set everything to 0
     assertz(defStatus(0, 0)),
     assertz(defStatus(0, 1)),
-    assertz(stunChance(0)).
+    assertz(stunChance(0)),
+    playerTurn.
 
 endbattle :- 
     activePokemon(NameX,HPX,_,_,_),
@@ -62,6 +63,74 @@ endbattle :-
 
 % draw:-
 %     showmap.
+
+playerTurn:-
+    write('Make your move!'), nl, write('1. Attack'), nl, write('2. Defend'), nl,
+    write('3. Skill'), nl, nl,
+    write('Your move: '), read(Input),
+    validityCheck(Input, CorrectedInput),
+    sleep(1),
+    stunCheck(IsStunned),
+    (
+        IsStunned == 1 -> write('Pokemon is paralyzed! Unable to attack'), nl
+        ; call(CorrectedInput)
+    ),
+    calculateDOTandDEF(1),
+    sleep(2),
+    printStatus,
+    updateParty,
+    lifeCheck(1, Continue),
+    (
+        Continue == 1 -> 
+            write('Enemy pokemon is thinking...'), nl, enemyTurn
+        ; endbattle
+    ).
+
+enemyTurn:-
+    random(1, 4, Act),
+    sleep(2),
+    stunCheck(IsStunned),
+    (
+        IsStunned == 1 -> write('Enemy pokemon is paralyzed! Unable to attack'), nl
+        ; 
+        Act == 1 -> write('Enemy chooses to attack!'), nl, poke_attack(0)
+        ;
+        Act == 2 -> write('Enemy chooses to defend!'), nl, poke_defend(0)
+        ;
+        Act == 3 -> write('Enemy chooses to use their skill!'), nl, enemy_choose_skill
+    ),
+    calculateDOTandDEF(0),
+    sleep(2),
+    printStatus,
+    updateParty,
+    lifeCheck(0, Continue),
+    (
+        Continue == 1 -> 
+            playerTurn
+        ; endbattle
+    ).
+
+validityCheck(Input, NewInput):-
+    (
+        Input \== attack, Input \== defend, Input \== skill ->
+            write('This move doesn\'t exist! Please pick another move'), nl,
+            write('Your move: '), read(AnotherInput),
+            validityCheck(AnotherInput, NewInput)
+        ; NewInput = Input
+    ).
+
+stunCheck(Return):-
+    (
+        stunChance(1) ->
+            retract(stunChance(1)),
+            assertz(stunChance(0)),
+            random(1, 6, Chance),
+            (
+                Chance > 1 -> Return is 0
+                ; Return is 1
+            )
+        ; Return is 0
+    ).
 
 lifeCheck(Player, Continue):-
     activePokemon(NameX,HPX,_,_,_),
@@ -208,6 +277,7 @@ nameTypeEff(NameX, NameY, Return):-
     ). % !!!! THIS MIGHT BE WRONG !!!!
 
 printStatus:-
+    clear,
     activePokemon(NameX, HPX, AtkX, DefX, LevelX),
     enemyPokemon(NameY, HPY, AtkY, DefY, LevelY),
     write('============= YOUR POKEMON =============='), nl,
@@ -222,96 +292,29 @@ updateParty:-
     retract(party(Idx,_,_)),
     assertz(party(Idx,[NameX, HPX, AtkX, DefX, LevelX],IdxTas)).
 attack:-
-    (
-        stunChance(1) ->
-            retract(stunChance(1)),
-            assertz(stunChance(0)),
-            random(1, 6, Chance),
-            (
-                Chance > 1 -> poke_attack(1)
-                ; write('Pokemon is paralyzed! Unable to attack'), nl
-            )
-        ; poke_attack(1)
-    ),
-    calculateDOTandDEF(1),
-    printStatus,
-    updateParty,
-    lifeCheck(1, Continue),
-    (
-        Continue == 1 -> 
-            random(1, 4, Act),
-            enemyturn(Act)
-        ; endbattle
-    ).
+    poke_attack(1).
 
 defend:-
-    (
-        stunChance(1) ->
-            retract(stunChance(1)),
-            assertz(stunChance(0)),
-            random(1, 6, Chance),
-            (
-                Chance > 1 -> poke_defend(1)
-                ; write('Pokemon is paralyzed! Unable to defend'), nl
-            )
-        ; poke_defend(1)
-    ),
-    calculateDOTandDEF(1),
-    printStatus,
-    updateParty,
-    lifeCheck(1, Continue),
-    (
-        Continue == 1 -> 
-            random(1, 4, Act),
-            enemyturn(Act)
-        ; endbattle
-    ).
+    poke_defend(1).
 
-skill(Num):-
-    (
-        stunChance(1) ->
-            retract(stunChance(1)),
-            assertz(stunChance(0)),
-            random(1, 6, Chance),
-            (
-                Chance > 1 -> choose_skill(Num)
-                ; write('Pokemon is paralyzed! Unable to use skill'), nl
-            )
-        ; choose_skill(Num)
-    ).
+skill:-
+    nl, write('Choose the skill!'), nl,
+    skillList,
+    read(Num),
+    choose_skill(Num).
 
 choose_skill(Num):-
     activePokemon(NameX,_,_,_,LevelX),
     pokemon(NameX,_,_,_,_,_,_,_,_,S1,S2),
     (
         Num == 1 ->
-            poke_skill(1, S1), % 1 == skill dari player ke musuh
-            calculateDOTandDEF(1),
-            printStatus,
-            updateParty,
-            lifeCheck(1, Continue),
-            (
-                Continue == 1 -> 
-                    random(1, 4, Act),
-                    enemyturn(Act)
-                ; endbattle
-            )
+            poke_skill(1, S1) % 1 == skill dari player ke musuh
         ; LevelX > 9, Num == 2 ->
-            poke_skill(1, S2),
-            calculateDOTandDEF(1),
-            printStatus,
-            updateParty,
-            lifeCheck(1, Continue),
-            (
-                Continue == 1 -> 
-                    random(1, 4, Act),
-                    enemyturn(Act)
-                ; endbattle
-            )
-        ; write('Skill is invalid! What are you trying to access :p')
+            poke_skill(1, S2)
+        ; write('Skill is invalid! What are you trying to access :p'), nl, nl, skill
     ).
 
-skillcheck:-
+skillList:-
     activePokemon(NameX,_,_,_,LevelX),
     pokemon(NameX,_,_,_,_,_,_,_,_,S1,S2),
     write('1. '), write(S1), nl,
@@ -321,59 +324,6 @@ skillcheck:-
         ; true
     ).
 
-enemyturn(1):-
-    write('Enemy chooses to attack!'), nl,
-    (
-        stunChance(1) ->
-            retract(stunChance(1)),
-            assertz(stunChance(0)),
-            random(1, 6, Chance),
-            (
-                Chance > 1 -> poke_attack(0)
-                ; write('Enemy is paralyzed! Unable to attack'), nl
-            )
-        ; poke_attack(0)
-    ),
-    calculateDOTandDEF(0),
-    printStatus,
-    updateParty,
-    lifeCheck(0, Continue).
-
-enemyturn(2):-
-    write('Enemy chooses to defend!'), nl,
-    (
-        stunChance(1) ->
-            retract(stunChance(1)),
-            assertz(stunChance(0)),
-            random(1, 6, Chance),
-            (
-                Chance > 1 -> poke_defend(0)
-                ; write('Enemy is paralyzed! Unable to defend'), nl
-            )
-        ; poke_defend(0)
-    ),
-    calculateDOTandDEF(0),
-    printStatus,
-    updateParty,
-    lifeCheck(0, Continue).
-
-enemyturn(3):-
-    write('Enemy chooses to use skill!'), nl,
-    (
-        stunChance(1) ->
-            retract(stunChance(1)),
-            assertz(stunChance(0)),
-            random(1, 6, Chance),
-            (
-                Chance > 1 -> enemy_choose_skill
-                ; write('Enemy is paralyzed! Unable to use skill'), nl
-            )
-        ; enemy_choose_skill
-    ),
-    calculateDOTandDEF(0),
-    printStatus,
-    updateParty,
-    lifeCheck(0, Continue).
 
 enemy_choose_skill:-
     enemyPokemon(NameX,_,_,_,LevelX),
