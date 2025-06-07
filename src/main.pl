@@ -41,15 +41,22 @@ start_game :-
 
 
 help :-
-    write('Commands available:'), nl,
-    write('- start_game.'), nl,
-    write('- showmap.'), nl,
-    write('- showbag'), nl,
-    write('- setparty'), nl,
-    write('- infoparty'), nl,
-    write('- moveLeft. / moveRight. / moveTop. / moveDown.'), nl,
-    write('- help.'), nl,
-    write('- quit.'), nl.
+    write(' +-----------------------------------------+'), nl,
+    write(' |             Commands available          |'), nl,
+    write(' +-----------------------------------------+'), nl,
+    write(' |               # start_game.             | '), nl,
+    write(' |               # showmap.                |'), nl,
+    write(' |               # showbag                 |'), nl,
+    write(' |               # moveLeft.               |'), nl,
+    write(' |               # moveRight.              |'), nl,
+    write(' |               # moveTop.                |'), nl,
+    write(' |               # moveDown.               |'), nl,
+    write(' |               # battle.                 |'), nl,
+    write(' |               # run.                    |'), nl,
+    write(' |               # catch.                  |'), nl,
+    write(' |               # help.                   |'), nl,
+    write(' |               # quit.                   |'), nl,
+    write(' +-----------------------------------------+'), nl.
 
 
 showmap :- infomap.
@@ -199,6 +206,7 @@ story1 :-
     write('Froggy : '), write(' : '), type_string('Goodluck!'),
     ascii_goodluck, sleep(3), nl, nl,
     assertz(story1shown(false)),
+    assertz(endbattle(false)),
     game_loop.
 
 skip1 :-
@@ -223,6 +231,7 @@ skip1 :-
     write('You can now move!'), nl,
     write('Type help. for list of commands.'), nl,
     assertz(story1shown(false)),
+    assertz(endbattle_done(false)),
     game_loop.
 
 

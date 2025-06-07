@@ -1,5 +1,6 @@
 :- dynamic(bossbattle/1).
 :- dynamic(midtriggered/1).
+:- dynamic(endbattle_done/1).
 :- include('map.pl').
 :- include('ascii.pl').
 :- include('helpermain.pl').
@@ -144,7 +145,7 @@ end_game :-
     type_string('SLASH'),
     clear, nl, nl,
     ascii_end, sleep(2),
-    clear.
+    quit.
     
 ask_to_set_party:-
     write('Set your FINAL party!'), nl,

@@ -14,6 +14,7 @@
 :- dynamic(dot/3).
 :- dynamic(stunChance/1).
 :- dynamic(confuseChance/1).
+:- dynamic(temp_enemy_name/1).
 % activePokemon(Name, HP, ATK, DEF, Level)
 % enemyPokemon(Name, HP, ATK, DEF, Level)
 hitungMaxHP(Counts):-
@@ -34,7 +35,7 @@ startbattle:-
     % assertz(enemyPokemon(articuno,88,42,49,15)), % PLACEHOLDER
     enemyPokemon(NameY,HPY,_,_,_),
     assertz(maxEnemyHP(HPY)), 
-    sleep(2), nl, write('SENTOKASIHIIIIIIII!!!!!!!!!'), nl, nl, sleep(2),
+    sleep(2),clear,  nl,nl, nl, ascii_start_battle, sleep(2),clear, nl, nl,
     printStatus,
 
     % set everything to 0
@@ -49,6 +50,8 @@ endbattle :-
     enemyPokemon(NameY,HPY,_,_,_),
     calculateDOTandDEF(0),
     calculateDOTandDEF(1),
+    retractall(temp_enemy_name(_)),
+    assertz(temp_enemy_name(NameY)),
     retractall(activePokemon(_,_,_,_,_)),
     retractall(enemyPokemon(_,_,_,_,_)),
     (
@@ -65,15 +68,22 @@ endbattle :-
     assertz(encountered(false)),
     retractall(battleStatus(_)),
     assertz(battleStatus(0)),
-    ( HPX =< 0, HPY =< 0 -> write('Draw!'), nl, draw
-    ; HPX =< 0 -> write(NameY), write(' won the match!'), nl, write('YOU LOSE!'), nl, lose
-    ; HPY =< 0 -> write(NameX), write(' won the match!'), nl, write('YOU WIN!'), nl, win
+    ( HPX =< 0, HPY =< 0 -> write('Draw!'),sleep(3), nl, draw
+    ; HPX =< 0 -> write(NameY), write(' won the match!'), nl, write('YOU LOSE!'),sleep(3), nl, lose
+    ; HPY =< 0 -> write(NameX), write(' won the match!'), nl, write('YOU WIN!'), nl,sleep(3), win
     ; write('System error! HP left is'), write(HPX), write(' '), write(HPY), nl
     ).
 
-win:-
+win :-
+    temp_enemy_name(NameY),
     bossbattle(Last),
     (
+        NameY == mewtwo ->
+            retractall(endbattle_done(_)),
+            assertz(endbattle_done(true)),
+            write('YOU DEFEATED MEWTWO!'), nl,
+            end_game
+        ;
         Last == 1 -> end_game
         ;
         updateAfterBattle(1, 1),
@@ -81,23 +91,47 @@ win:-
         itemDrop
     ).
 
-lose:-
-    updateAfterBattle(0, 1),
-    showmap.
+lose :-
+    temp_enemy_name(NameY),
+    (
+        NameY == mewtwo ->
+            type_string('You were defeated by MEWTWO...'),
+            type_string('Do you want to retry the battle? (yes/no)'),
+            write('> '), read(Resp),
+            (
+                Resp == yes ->
+                    clear,
+                    type_string('Ha Ha Ha'),
+                    type_string('Do you really think We\'ll restart it for you??'),
+                    type_string('TOO BAD, BYE BYE'),
+                    clear, halt
+                ; 
+                Resp == no ->
+                    clear,
+                    type_string('Exiting Game. . .'),sleep(2), halt
+            )
+        ;
+        updateAfterBattle(0, 1),
+        showmap
+    ).
 
 draw:-
     updateAfterBattle(0,1),
     showmap.
 
 playerTurn:-
-    write('Make your move!'), nl, write('- attack.'), nl, write('- defend.'), nl,
-    write('- skill.'), nl,write('- item.'), nl, nl,
-    write('Your move: '), read(Input),
-    moveValidity(Input, CorrectedInput),
-    write('.'), sleep(0.2), write('.'), sleep(0.2), write('.'), sleep(0.2), nl,
+    write('=========== MAKE YOUR MOVE! ============'), nl,
+    write(' >> attack.'), nl, write(' >> defend.'), nl,
+    write(' >> skill.'), nl,write(' >> item.'), nl, nl,
+    write('Your move: '), read(Input), sleep(1),
+    moveValidity(Input, CorrectedInput), clear,
+    sleep(0.5), write('.'), flush_output,
+    sleep(0.5), write('.'), flush_output,
+    sleep(0.5), write('.'), flush_output,
+    sleep(0.5), write('.'), nl, clear, nl,
     stunCheck(IsStunned),
     (
-        IsStunned == 1 -> write('Pokemon is paralyzed! Unable to attack'), nl
+        IsStunned == 1 -> type_string('Pokemon is paralyzed! Unable to attack'), nl
         ; call(CorrectedInput)
     ),
     calculateDOTandDEF(1),
@@ -107,8 +141,11 @@ playerTurn:-
     lifeCheck(1, Continue),
     (
         Continue == 1 -> 
-            write('Enemy pokemon is thinking'), 
-            write('.'), sleep(0.2), write('.'), sleep(0.2), write('.'), sleep(0.2), nl, 
+            type_string('Enemy pokemon is thinking'), 
+                sleep(1), write('.'), flush_output,
+                sleep(1), write('.'), flush_output,
+                sleep(1), write('.'), flush_output,
+                sleep(1), write('.'), nl, clear, nl,
             enemyTurn
         ; endbattle
     ).
@@ -118,13 +155,13 @@ enemyTurn:-
     sleep(1),
     stunCheck(IsStunned),
     (
-        IsStunned == 1 -> write('Enemy pokemon is paralyzed! Unable to attack'), nl
+        IsStunned == 1 -> type_string('Enemy pokemon is paralyzed! Unable to attack'), nl
         ; 
-        Act == 1 -> write('Enemy chooses to attack!'), nl, poke_attack(0)
+        Act == 1 -> type_string('Enemy chooses to attack!'), poke_attack(0)
         ;
-        Act == 2 -> write('Enemy chooses to defend!'), nl, poke_defend(0)
+        Act == 2 -> type_string('Enemy chooses to defend!'), poke_defend(0)
         ;
-        Act == 3 -> write('Enemy chooses to use their skill!'), nl, enemy_choose_skill
+        Act == 3 -> type_string('Enemy chooses to use their skill!'), enemy_choose_skill
     ),
     calculateDOTandDEF(0),
     sleep(2),
@@ -140,7 +177,7 @@ enemyTurn:-
                 random(1, 6, Chance),
                 (
                     Chance > 1 -> playerTurn
-                    ; write('Player is confused! Turn skipped!'),nl,nl, enemyTurn
+                    ; type_string('Player is confused! Turn skipped!'),nl,nl, enemyTurn
                 )
             ; playerTurn
             )
@@ -150,7 +187,7 @@ enemyTurn:-
 moveValidity(Input, NewInput):-
     (
         Input \== attack, Input \== defend, Input \== skill,Input \== item ->
-            write('This move doesn\'t exist! Please pick another move'), nl,
+            type_string('This move doesn\'t exist! Please pick another move'), nl,
             write('Your move: '), read(AnotherInput),
             moveValidity(AnotherInput, NewInput)
         ; NewInput = Input
@@ -172,7 +209,7 @@ stunCheck(Return):-
 
 lifeCheck(Player, Continue):-
     activePokemon(NameX,HPX,_,_,_),
-    enemyPokemon(NameY,HPY,_,_,_),
+    enemyPokemon(NameY,HPY,_,_,_),      
     midtriggered(Mid),
     (
         NameY == mewtwo, HPY =< 100, Mid = 0 -> mid_fight
@@ -181,14 +218,14 @@ lifeCheck(Player, Continue):-
     (   
         HPX > 0, HPY > 0, Player == 1 ->
             Continue is 1,
-            nl, write('(Opponent\'s turn.)'), nl
+            nl, type_string('(Opponent\'s turn.)')
         ;
         HPX > 0, HPY > 0, Player == 0 ->
             Continue is 1,
-            nl, write('(Player\'s turn.)'), nl
+            nl, type_string('(Player\'s turn.)')
         ;
         HPX =< 0, HPY > 0 ->
-            write(NameX), write(' is down!'), nl, nl,
+            write(NameX), type_string(' is down!'), nl,
             retractall(stunChance(_)),
             assertz(stunChance(0)),
             retractall(confuseChance(_)),
@@ -200,43 +237,16 @@ lifeCheck(Player, Continue):-
             resetStat,
             chooseActive(Continue),
             (
-                Continue == 1 -> write('(Player\'s turn.)'), nl
+                Continue == 1 -> type_string('(Player\'s turn.)')
                 ; true
             )
         ;
         HPY =< 0 ->
             Continue is 0,
-            write(NameY), write(' is down!'), nl, nl
+            write(NameY), type_string(' is down!'), nl
         ; true
     ).
 
-% choosePokemon(Continue):-
-%     party(1, [Name1, HP1,_,_,Level1], IdxTas1),
-%     party(2, [Name2, HP2,_,_,Level2], IdxTas2),
-%     party(3, [Name3, HP3,_,_,Level3], IdxTas3),
-%     party(4, [Name4, HP4,_,_,Level4], IdxTas4),
-%     (
-%         HP1 =< 0, HP2 =< 0, HP3 =< 0, HP4 =< 0 ->
-%             write('No other pokemon to switch anymore!'), nl,
-%             Continue is 0
-%         ;   
-%             Continue is 1,
-%             write('Choose your pokemon: '), nl, nl,
-%             (Name1 \== kosong -> write('1. '), write(Name1), write(' [HP = '), write(HP1), write(']'); true), nl,
-%             (Name2 \== kosong -> write('2. '), write(Name2), write(' [HP = '), write(HP2), write(']'); true), nl,
-%             (Name3 \== kosong -> write('3. '), write(Name3), write(' [HP = '), write(HP3), write(']'); true), nl,
-%             (Name4 \== kosong -> write('4. '), write(Name4), write(' [HP = '), write(HP4), write(']'); true), nl,
-%             read(Idx),
-%             switchParty(Idx, Success),
-%             (
-%                 Success == 1 ->
-%                     retract(activeIndex(_)),
-%                     assertz(activeIndex(Idx))
-%                 ;
-%                     party(Idx, [Name,_,_,_,_], IdxTas),
-%                     choosePokemon(Return)
-%             )
-%     ).
 updateParty:-
     activeIndex(Idx),
     activePokemon(NameX, HPX, AtkX, DefX, LevelX),
@@ -357,16 +367,26 @@ nameTypeEff(NameX, NameY, Return):-
             Return = 1
     ). % !!!! THIS MIGHT BE WRONG !!!!
 
+print_battle_ui(NameX, HPX, AtkX, DefX, NameY, HPY, AtkY, DefY) :-
+    write('========================================'),nl,
+    write(' >> You send out your Pokemon: '), write(NameX),nl,
+    write('   - HP  : '), write(HPX),nl,
+    write('   - ATK : '), write(AtkX), nl,
+    write('   - DEF : '), write(DefX), nl, nl,
+    write(' >> An enemy '), write(NameY),write(' appears!'),nl,
+    write('   - HP  : '), write(HPY), nl,
+    write('   - ATK : '), write(AtkY),nl,
+    write('   - DEF : '), write(DefY),nl,
+    write('========================================'),nl,nl.
+
+
 printStatus:-
     clear,
     activePokemon(NameX, HPX, AtkX, DefX, LevelX),
     enemyPokemon(NameY, HPY, AtkY, DefY, LevelY),
     ascii_pokemon(NameY), nl, nl,
-    write('============= YOUR POKEMON =============='), nl,
-    write(NameX), write(', HP = '), write(HPX), write(', ATK = '), write(AtkX), write(', DEF = '), write(DefX), nl,
-    write('============= ENEMY POKEMON =============='), nl,
-    write(NameY), write(', HP = '), write(HPY), write(', ATK = '), write(AtkY), write(', DEF = '), write(DefY), nl.
-
+    print_battle_ui(NameX, HPX, AtkX, DefX, NameY, HPY, AtkY, DefY).
+   
 attack:-
     poke_attack(1).
 
@@ -374,7 +394,7 @@ defend:-
     poke_defend(1).
 
 skill:-
-    nl, write('Choose the skill!'), nl,
+    nl, type_string('Choose Skill!'),
     skillList,
     write('Your skill: '),
     read(Num),
@@ -435,12 +455,12 @@ poke_attack(Player):-
     ),
 
     % Pikachu menyerang Bulbasaur!
-    nl, write(NameX), write(' menyerang '), write(NameY), write('!'), nl,
+    nl, write(NameX), write(' menyerang '), write(NameY), write('!'),sleep(2), nl,
     
     nameTypeEff(NameX, NameY, ModifierTipe), % efektivitas tipe
     damage(1, AtkX, DefY, ModifierTipe, Dmg),
     NewHPY is HPY - Dmg,
-    write('HP '), write(NameY), write(' tersisa '), write(NewHPY), write('/'), write(MaxHPY), nl, nl,
+    write('HP '), write(NameY), write(' tersisa '), write(NewHPY), write('/'), write(MaxHPY),sleep(2), nl, nl,
     (
         Player == 1 ->
             retract(activePokemon(_,_,_,_,_)),
@@ -463,7 +483,7 @@ poke_defend(Player):-
             activePokemon(NameY, HPY, AtkY, DefY, LevelY),
             enemyPokemon(NameX, HPX, AtkX, DefX, LevelX)
     ),
-    nl, write(NameX), write(' dalam posisi bertahan! Defense naik 30% untuk 1 turn.'), nl, nl,
+    nl, write(NameX), write(' dalam posisi bertahan! Defense naik 30% untuk 1 turn.'),sleep(1), nl, nl,
     retract(defStatus(0,Player)),
     assertz(defStatus(1,Player)),
     NewDefX is DefX * 13 / 10,
@@ -500,7 +520,7 @@ poke_skill(Player, SName):-
     ),
 
     skillPokemon(SName, SType, SPow, SEff),
-    nl, write(NameX), write(' menggunakan skill '), write(SName), write('!!'), nl,
+    nl, write(NameX), write(' menggunakan skill '), write(SName), write('!!'),sleep(1), nl,
     pokemon(NameY,_,TipeY,_,_,_,_,_,_,_,_),
     (
         efektif(SType, TipeY, ModifierTipe) ->
@@ -510,7 +530,7 @@ poke_skill(Player, SName):-
             damage(SPow, AtkX, DefY, ModifierTipe, Dmg)
     ), % !!!! THIS MIGHT BE WRONG !!!!
     NewHPY is HPY - Dmg,
-    write('HP '), write(NameY), write(' tersisa '), write(NewHPY), write('/'), write(MaxHPY), nl, nl,
+    write('HP '), write(NameY), write(' tersisa '), write(NewHPY), write('/'), write(MaxHPY), sleep(2), nl, nl,
     (
         % Checking for Effects
         NameY = mewtwo, SEff \= none ->
@@ -565,3 +585,4 @@ poke_skill(Player, SName):-
             assertz(activePokemon(NameY,NewHPY,NewAtkY,DefY,LevelY))
     ).
     
+
