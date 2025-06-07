@@ -59,6 +59,7 @@ poke_center([' H ']).
 :- dynamic(partyIdx/1).
 :- dynamic(battleStatus/1).
 :- dynamic(pokemonInBag/1).
+:- dynamic(story1shown/1).
 
 gen_map(Map):-
     row_empty(R1),
@@ -271,9 +272,15 @@ count_pokemon([[pokeball, '-', _, _, _, _, _] | Rest], Count) :-
 count_pokemon([[pokeball, _, _, _, _, _, _] | Rest], Count) :- 
     count_pokemon(Rest, RestCount),
     Count is RestCount + 1.
-move(_,_) :-
-    move_left(8), !,
-    story2, fail.
+
+move(_, _) :-
+    move_left(8),
+    story1shown(false),
+    retract(story1shown(false)),
+    assertz(story1shown(true)),
+    story2,
+    fail.
+
 move(_, _) :-
     move_left(1), !,
     mewtwob, fail.

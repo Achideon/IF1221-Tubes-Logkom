@@ -1,4 +1,4 @@
-:- dynamic(mewtwo_warning_shown/0).
+:- dyanmic(endbattle_done).
 :- include('map.pl').
 :- include('ascii.pl').
 :- include('helpermain.pl').
@@ -120,44 +120,41 @@ end_game :-
     clear.
     
 
-start_mewtwo_battle :-
-    retractall(endbattle_done),
-    retractall(party(_,_,_)),
-    retractall(maxHP(_,_)),
-    retractall(activeIndex(_)),
-    retractall(activePokemon(_,_,_,_,_)),
-    retractall(enemyPokemon(_,_,_,_,_)),
-    retractall(maxEnemyHP(_)),
+start_mewtwo_battle :- 
+    clear,
+    showbag,
+    choose,
+    !,
+    chooseActive(Continue),
+    (
+        Continue =:= 0 ->
+            type_string('You have no Pokemon left to fight...'), nl,
+            fail
+        ;
+        type_string('YOU HAVE ENTERED A BATTLE WITH MEWTWO'), nl,
+        type_string('GET READY CAUSE IT\'S GOING TO BE LIT!!!'), nl,
+        buff_party,
+        retract(battleStatus(_)),
+        assertz(battleStatus(1)),
+        retractall(enemyPokemon(_, _, _, _, _)),
+        assertz(enemyPokemon(mewtwo, 250, 300, 250, 20)),
+        startbattle,
+        !
+    ).
 
-    % contoh party pemain (bisa kamu ganti sesuai hasil game)
-     % assertz(party(1, [charmeleon, 70,28,18,16], 1)),
-     % assertz(party(2, [wartortle, 75,25,32,16], 2)),
-     % assertz(party(3, [pikachu, 62,27,21,12], 3)),
-     % assertz(party(4, [snorlax, 100,40,30,11], 4)),
 
-    % hitung max HP masing-masing
-    forall(
-        party(Idx, [Name, _, _, _, Level], _),
-        (
-            pokemon(Name, _, _, _, HPBase, _, _, _, _, _, _),
-            MaxHP is HPBase + (2 * Level) - 2,
-            assertz(maxHP(Idx, MaxHP))
-        )
-    ),
+buff_party :-
+    buff_pokemon(1),
+    buff_pokemon(2),
+    buff_pokemon(3),
+    buff_pokemon(4).
 
-    % set musuh: Mewtwo
-    assertz(enemyPokemon(mewtwo, 250, 300, 250, 20)),
-    assertz(maxEnemyHP(250)),
+buff_pokemon(Idx) :-
+    party(Idx, [Name, HP, ATK, DEF, Level], Exp),
+    NewHP is HP + 50,
+    NewATK is ATK + 50,
+    NewDEF is DEF + 50,
+    retract(party(Idx, _, _)),
+    assertz(party(Idx, [Name, NewHP, NewATK, NewDEF, Level], Exp)).
 
-    % pilih Pokémon aktif
-    assertz(activeIndex(1)),
-    party(1, [NameX, HPX, AtkX, DefX, LevelX], _),
-    assertz(activePokemon(NameX, HPX, AtkX, DefX, LevelX)),
-
-    % status awal
-    assertz(defStatus(0, 0)),
-    assertz(defStatus(0, 1)),
-    assertz(stunChance(0)),
-
-    write('⚠ FINAL BATTLE: MELAWAN MEWTWO ⚠'), nl,
-    printStatus.
+buff_pokemon(_) :- !.  

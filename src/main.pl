@@ -44,10 +44,10 @@ help :-
     write('Commands available:'), nl,
     write('- start_game.'), nl,
     write('- showmap.'), nl,
+    write('- showbag'), nl,
     write('- moveLeft. / moveRight. / moveTop. / moveDown.'), nl,
     write('- help.'), nl,
-    write('- quit.'), nl,
-    write('- save'), nl.
+    write('- quit.'), nl.
 
 
 showmap :- infomap.
@@ -196,6 +196,7 @@ story1 :-
     write('Froggy : '), write(' : '), type_string('Hmmm, I guess that\'s ACTUALLY pretty much it, if you need any help just type "help."'),
     write('Froggy : '), write(' : '), type_string('Goodluck!'),
     ascii_goodluck, sleep(3), nl, nl,
+    assertz(story1shown(false)),
     game_loop.
 
 skip1 :-
@@ -219,6 +220,7 @@ skip1 :-
     start_map,
     write('You can now move!'), nl,
     write('Type help. for list of commands.'), nl,
+    assertz(story1shown(false)),
     game_loop.
 
 
@@ -240,6 +242,7 @@ story2 :-
      write(Name), write(' : '), type_string('Grandpa?'),
      write(Name), write(' : '), type_string('Where are you guys?'),
      type_string('* Crying *'), clear,
+     showmap,
      game_loop.
 
 
