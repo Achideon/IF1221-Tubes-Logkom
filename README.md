@@ -5,6 +5,13 @@ Turn-based grid Pokémon game built entirely in Prolog.
 
 A console-based Pokémon game developed using Prolog as part of the IF1221 Logika Komputasional course. It features a tile-based map, party management, battle mechanics, quests, evolution system, and inventory handling — all using logical programming concepts.
 
+## Team
+This repository is made by quadruplebaka team, wich consist of :
+1. 13524078	- Fahd Muhammad Zahid
+2. 13524048 - Josh Reinhart Zidik
+3. 13524050 - Raysha Erviandika Putra
+4. 13524082 - Zeki Amani
+
 ## Installing / Getting started
 To get the game running:
 
