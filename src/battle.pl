@@ -85,23 +85,25 @@ draw:-
 
 playerTurn:-
     write('Make your move!'), nl, write('- Attack'), nl, write('- Defend'), nl,
-    write('- Skill'), nl, nl,
+    write('- Skill'), nl,
     write('Your move: '), read(Input),
     moveValidity(Input, CorrectedInput),
-    sleep(1),
+    write('.'), sleep(0.2), write('.'), sleep(0.2), write('.'), sleep(0.2), nl,
     stunCheck(IsStunned),
     (
         IsStunned == 1 -> write('Pokemon is paralyzed! Unable to attack'), nl
         ; call(CorrectedInput)
     ),
     calculateDOTandDEF(1),
-    sleep(2),
+    sleep(0.5),
     printStatus,
     updateParty,
     lifeCheck(1, Continue),
     (
         Continue == 1 -> 
-            write('Enemy pokemon is thinking...'), nl, enemyTurn
+            write('Enemy pokemon is thinking'), 
+            write('.'), sleep(0.2), write('.'), sleep(0.2), write('.'), sleep(0.2), nl, 
+            enemyTurn
         ; endbattle
     ).
 
@@ -351,11 +353,10 @@ printStatus:-
     clear,
     activePokemon(NameX, HPX, AtkX, DefX, LevelX),
     enemyPokemon(NameY, HPY, AtkY, DefY, LevelY),
-    write('============= YOUR POKEMON =============='), nl, nl,
-    ascii_pokemon(NameX), nl, nl,
-    write(NameX), write(', HP = '), write(HPX), write(', ATK = '), write(AtkX), write(', DEF = '), write(DefX), nl,
-    write('============= ENEMY POKEMON =============='), nl, nl,
     ascii_pokemon(NameY), nl, nl,
+    write('============= YOUR POKEMON =============='), nl,
+    write(NameX), write(', HP = '), write(HPX), write(', ATK = '), write(AtkX), write(', DEF = '), write(DefX), nl,
+    write('============= ENEMY POKEMON =============='), nl,
     write(NameY), write(', HP = '), write(HPY), write(', ATK = '), write(AtkY), write(', DEF = '), write(DefY), nl.
 
 attack:-
