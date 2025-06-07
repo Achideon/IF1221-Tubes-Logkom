@@ -245,7 +245,7 @@ resetStat:-
     AtkX is LevelX - BaseLvl + BaseAtk,
     DefX is LevelX - BaseLvl + BaseDef,
     retract(party(Idx,_,_)),
-    assertz(party(Idx,[NameX, HPX, AtkX, DefX, LevelX],IdxTas)).
+    assertz(party(Idx,[NameX, 0, AtkX, DefX, LevelX],IdxTas)).
 
 hitAoE(Dmg, Count):-
     \+party(Count,[_, _, _, _, _],_),!.
