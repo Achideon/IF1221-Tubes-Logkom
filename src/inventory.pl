@@ -54,15 +54,16 @@ del(Idx):-
 heal_partial :-
     inv(L),
     player_pos(X, Y),
-    heal_all(L, partial, LHealed),
+    heal_all(L, partial, LHealed, 0),
     retract(inv(L)),
     assertz(inv(LHealed)),
     write('All Pokemon healed by 20% of their max HP.'), nl.
 
-heal :-
+heal:-
     inv(L),
     player_pos(X, Y),
     curr_tile(Tile),
+    pokeheal(Healamount),
     ( 
         Tile = ' H ' ->
             Mode = full
@@ -70,15 +71,26 @@ heal :-
             write('You can\'t heal outside the PokeCenter!'),
             fail
     ),
-    heal_all(L, Mode, LHealed),
+    heal_all(L, Mode, LHealed, Healamount),
+    NewHealAmount is Healamount + 1,
+    retract(pokeheal(_)),
+    assertz(pokeheal(NewHealAmount)),
     retract(inv(L)),
     assertz(inv(LHealed)),
-    write('All Pokemon healed to max HP at PokeCenter!'), nl.
+    (
+        NewHealAmount < 3 ->
+            write('All Pokemon healed to max HP at PokeCenter!'), nl
+        ; 
+            true
+    ).
 
-heal_all([], _, []).
-heal_all([[pokeball,-, HP, ATK, DEF, Level,Exp] | Rest], Mode, [[pokeball,-, NewHP, ATK, DEF, Level,Exp]| RestHealed]) :-
-    heal_all(Rest, Mode, RestHealed).
-heal_all([[pokeball,Name, HP, ATK, DEF, Level,Exp] | Rest], Mode, [[pokeball,Name, NewHP, ATK, DEF, Level,Exp]| RestHealed]) :-
+heal_all(_, _, _, X):-
+    X > 1,
+    write('You\'ve used up all your heal in pokecenter!'), nl, !.
+heal_all([], _, [], _).
+heal_all([[pokeball,-, HP, ATK, DEF, Level,Exp] | Rest], Mode, [[pokeball,-, NewHP, ATK, DEF, Level,Exp]| RestHealed], X) :-
+    heal_all(Rest, Mode, RestHealed, X).
+heal_all([[pokeball,Name, HP, ATK, DEF, Level,Exp] | Rest], Mode, [[pokeball,Name, NewHP, ATK, DEF, Level,Exp]| RestHealed], X) :-
     hp(Poke, HPin),
     MaxHP is HPin + (2 * (Level - 1)),
     ( 
@@ -88,9 +100,9 @@ heal_all([[pokeball,Name, HP, ATK, DEF, Level,Exp] | Rest], Mode, [[pokeball,Nam
             TempHP is HP + round(0.2 * MaxHP),
             NewHP is min(TempHP, MaxHP)
     ),
-    heal_all(Rest, Mode, RestHealed).
-heal_all([Other | Rest], Mode, [Other | RestHealed]) :- 
-    heal_all(Rest, Mode, RestHealed).
+    heal_all(Rest, Mode, RestHealed, X).
+heal_all([Other | Rest], Mode, [Other | RestHealed], X) :- 
+    heal_all(Rest, Mode, RestHealed, X).
 
 
 elmt([H|T],Count,Idx,Res):-
@@ -375,6 +387,3 @@ cekHidup(Count,Continue):-
     party(Count,[_, HP, _, _, _],_),
     HP =< 0,Count1 is Count + 1,
     cekHidup(Count1,Continue),!.
-
-    
-        

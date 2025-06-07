@@ -1,5 +1,3 @@
-
-
 /*================== MAP =================*/
 :- include('inventory.pl').
 :- include('helpermain.pl').
@@ -38,6 +36,7 @@ drop_chance(rare, 30).
 drop_chance(epic, 25).
 drop_chance(legendary, 20).
 
+quest([['Collect 4 Item!', 1], ['Catch 4 New Pokemons!', 2], ['Move 5 Times!', 3], ['Defeat 3 Wild Pokemons!', 4]]).
 /*Rules*/
 /*Map Utils*/
 row_empty([' . ', ' . ', ' . ', ' . ', ' . ', ' . ', ' . ', ' . ']). 
@@ -45,6 +44,7 @@ grasstile([' # ']).
 playertile([' █ ']).
 commontile([' C ']).
 poke_center([' H ']).
+sidequest([' ! ']).
 
 /*Dynamic Variabes*/
 :- dynamic(curr_map/1).
@@ -59,7 +59,10 @@ poke_center([' H ']).
 :- dynamic(partyIdx/1).
 :- dynamic(battleStatus/1).
 :- dynamic(pokemonInBag/1).
-:- dynamic(story1shown/1).
+:- dynamic(pokeheal/1).
+:- dynamic(qcount/1).
+:- dynamic(active_quest/2).
+:- dynamic(quest_progress/2).
 
 gen_map(Map):-
     row_empty(R1),
@@ -272,20 +275,12 @@ count_pokemon([[pokeball, '-', _, _, _, _, _] | Rest], Count) :-
 count_pokemon([[pokeball, _, _, _, _, _, _] | Rest], Count) :- 
     count_pokemon(Rest, RestCount),
     Count is RestCount + 1.
-
-move(_, _) :-
-    move_left(8),
-    story1shown(false),
-    retract(story1shown(false)),
-    assertz(story1shown(true)),
-    story2,
-    fail.
-
+move(_,_) :-
+    move_left(8), !,
+    story2, fail.
 move(_, _) :-
     move_left(1), !,
     mewtwob, fail.
-
-
 move(X, Y) :-
     move_left(MovesLeft),
     player_pos(Row, Col),
@@ -297,6 +292,8 @@ move(X, Y) :-
             fail
         ; true
     ),
+
+    ( active_quest(_, 3) -> update_quest(3) ; true ),
 
     NewRow is Row + X,
     NewCol is Col + Y,
@@ -343,6 +340,25 @@ move(X, Y) :-
             type_string('You have arrived at the PokeCenter!'), nl,
             type_string('You can use heal here!')
         ;   true
+    ),
+    qcount(Qcount),
+    (
+        NewTile = ' ! ', \+ active_quest(_, _) ->
+            clear,
+            type_string('[NEW QUEST!]'), nl,
+            quest(QList),
+            random(1, 5, QIdx),
+            nth1(QIdx, QList, [QLine, QID]),
+            assertz(active_quest(QLine, QID)),
+            assertz(quest_progress(QID, 0)),
+            type_string(QLine),
+            retract(curr_tile(_)),
+            assertz(curr_tile(' . ')),
+            NewQCount is Qcount + 1,
+            retractall(qcount(_)),
+            assertz(qcount(NewQCount)),
+            showmap
+        ;   true
     ).
 move(_, _) :-
     encountered(State),
@@ -361,6 +377,26 @@ move(_, _) :-
     ),
     move_left(0), !,
     mewtwob, fail.
+
+update_quest(QID) :-
+    quest_progress(QID, N),
+    N1 is N + 1,
+    retract(quest_progress(QID, N)),
+    assertz(quest_progress(QID, N1)),
+    check_quest_completion(QID, N1).
+
+check_quest_completion(1, N) :- N >= 4, finish_quest(1).
+check_quest_completion(2, N) :- N >= 4, finish_quest(2).
+check_quest_completion(3, N) :- N >= 10, finish_quest(3).
+check_quest_completion(4, N) :- N >= 2, finish_quest(4).
+check_quest_completion(_, _).
+
+finish_quest(ID) :-
+    active_quest(Desc, ID),
+    format('[QUEST COMPLETE] ~w~n', [Desc]),
+    % reward system
+    retractall(active_quest(_, _)),
+    retractall(quest_progress(_, _)).
 
 battle:-
     (
@@ -452,7 +488,7 @@ catch:-
             insertPokemon([Pokemon,NewHP, NewATK, NewDEF, Pokelvl, 0]),
             write('SUCCESS!, you captured '), write(Pokemon), write(' [Lvl. '), write(Pokelvl), write('] !'), nl
         ; 
-            write('FAILED!, '), write(Pokemon), write(' ran away!')
+            write('FAILED!, '), write(Pokemon), write(' ran away!'), nl
     ),
     curr_tile(CurrTile),
     (
@@ -515,10 +551,13 @@ start_map:-
     gen_pokemon(Coords),
     assertz(battleStatus(0)),
     retractall(pokemon_tile(_, _, _)),
-    random_order(Coords, ShuffledGrass),  
-    random_order(Coords, ShuffledPlayer),
-    random_order(Coords, ShuffledCommon),
-    random_order(Coords, ShuffledPokeCenter),
+    random_order(Coords, ShuffledCoords),
+
+    length(CommonCoords, 10), append(CommonCoords, Rest1, ShuffledCoords),
+    length(GrassCoords, 32), append(GrassCoords, Rest2, Rest1),
+    length(PokeCenterCoords, 1), append(PokeCenterCoords, Rest3, Rest2),
+    length(PlayerCoords, 1), append(PlayerCoords, Rest4, Rest3),
+    length(QuestCoords, 2), append(QuestCoords, _, Rest4),
     gen_spawn_list(SpawnList),
     assertz(encountered(false)),
     assertz(spawn_list(SpawnList)),
@@ -526,12 +565,14 @@ start_map:-
     grasstile(Grass),
     playertile(PlayerTile),
     commontile(CommonTile),
+    sidequest(QuestTile),
     retractall(pokemon_tile(_, _, _)),
     poke_center(PokeCenterTile),
-    place_tiles(Map, ShuffledCommon, MapCommon, 10, CommonTile, ' C ', []),  
-    place_tiles(MapCommon, ShuffledGrass, MapGrass, 32, Grass, ' # ', SpawnList),
-    place_tiles(MapGrass, ShuffledPokeCenter, MapPokeCenter, 1, PokeCenterTile, ' H ', []),
-    place_tiles(MapPokeCenter, ShuffledPlayer, RandMap, 1, PlayerTile, ' █ ', []),
+    place_tiles(Map, CommonCoords, MapCommon, 10, CommonTile, ' C ', []),  
+    place_tiles(MapCommon, GrassCoords, MapGrass, 32, Grass, ' # ', SpawnList),
+    place_tiles(MapGrass, PokeCenterCoords, MapPokeCenter, 1, PokeCenterTile, ' H ', []),
+    place_tiles(MapPokeCenter, PlayerCoords, MapPlayer, 1, PlayerTile, ' █ ', []),
+    place_tiles(MapPlayer, QuestCoords, RandMap, 2, QuestTile, ' ! ', []),
     find_player(RandMap, PX, PY),
 
     assertz(curr_tile(' . ')),
@@ -539,7 +580,7 @@ start_map:-
     assertz(player_pos(PX, PY)),
     assertz(move_left(20)), 
     assertz(enemylevel(0)),
+    assertz(pokeheal(0)),
+    assertz(qcount(0)),
 
     infomap.
-
-
