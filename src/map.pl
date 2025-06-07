@@ -63,6 +63,7 @@ sidequest([' ! ']).
 :- dynamic(qcount/1).
 :- dynamic(active_quest/2).
 :- dynamic(quest_progress/2).
+:- dynamic(firstenc/1).
 
 gen_map(Map):-
     row_empty(R1),
@@ -204,9 +205,6 @@ moveLeft:- move(0, -1).
 moveTop:- move(-1, 0).
 moveDown:- move(1, 0).
 
-
-
-
 choosePokemon(Chosen, Max, Max) :-
     reverse(Chosen, Party),
     retractall(partyIdx(_)),
@@ -270,6 +268,9 @@ count_pokemon([[pokeball, _, _, _, _, _, _] | Rest], Count) :-
     count_pokemon(Rest, RestCount),
     Count is RestCount + 1.
 
+move(_, _) :-
+    move_left(MovesLeft), MovesLeft = 0, !,
+    mewtwob, fail.
 move(X, Y) :-
     move_left(MovesLeft),
     player_pos(Row, Col),
@@ -280,6 +281,13 @@ move(X, Y) :-
         State = true ->
             fail
         ; true
+    ),
+
+    (
+        move_left(MovesLeft), MovesLeft = 8 ->
+            story2
+        ;
+            true
     ),
 
     ( active_quest(_, 3) -> update_quest(3) ; true ),
@@ -358,12 +366,6 @@ move(X, Y) :-
             showmap
         ;   true
     ).
-move(_,_) :-
-    move_left(8), !,
-    story2, fail.
-move(_, _) :-
-    move_left(1), !,
-    mewtwob, fail.
 move(_, _) :-
     encountered(State),
     battleStatus(Status),
@@ -378,9 +380,7 @@ move(_, _) :-
         ;
         infomap,
         write('Cannot move in that direction!'), nl
-    ),
-    move_left(0), !,
-    mewtwob, fail.
+    ).
 
 update_quest(QID) :-
     quest_progress(QID, N),
@@ -404,6 +404,16 @@ finish_quest(ID) :-
     itemDrop.
 
 battle:-
+    (
+        firstenc(Fenc),
+        Fenc = yes ->
+            setParty(1, 1),
+            setParty(2, 2),
+            retract(firstenc(_)),
+            assertz(firstenc(no))
+        ;
+            true
+    ),
     (
         battleStatus(Status), Status = 1 ->
         fail
@@ -474,7 +484,9 @@ catch_win:-
             itemDrop
         ;
             true
-    ).
+    ),
+
+    infomap.
 
 catch:-
     player_pos(X, Y),
@@ -593,5 +605,6 @@ start_map:-
     assertz(enemylevel(0)),
     assertz(pokeheal(0)),
     assertz(qcount(0)),
+    assertz(firstenc(yes)),
 
     infomap.
