@@ -321,23 +321,27 @@ switchParty(Idx2,Success):-
     assertz(activePokemon(Name2, HP2, ATK2, DEF2, Level2)),
     write(Name2), write('! i choose you'),write('!'), nl,
     Success is 1,!.
-item(X,Y):-
+item(X,Y,Z):-
     X is 1,
-    Y = 'Hyper Potion',!.
-item(X,Y):-
+    Y = 'Hyper Potion',
+    Z = 'Hyper Potion', !.
+item(X,Y,Z):-
     X > 1, X=<4,
-    Y = 'Super Potion',!.
-item(X,Y):-
+    Y = 'Super Potion', 
+    Z = 'Super Potion', !.
+item(X,Y,Z):-
     X > 1, X>4, X=<10,
-    Y = 'potion',!.
-item(X,Y):-
+    Y = 'potion', 
+    Z = 'potion', !.
+item(X,Y,Z):-
     X > 1, X>4, X>10,X=<20,
-    Y = [pokeball,-, -,-,-,-],!.
+    Y = [pokeball,-, -,-,-,-],
+    Z = 'Pokeball', !.
 itemDrop:-
     random(1, 20, Rand),
-    item(Rand, Item),
+    item(Rand, Item, ItemName),
     ( active_quest(_, 1) -> update_quest(1) ; true ),
-    write('You Acquired a '), write(Item), write('!!'), nl,
+    write('You Acquired a '), write(ItemName), write('!!'), nl,
     insert(Item).
 useItem(Idx):-
     bukaTas(Idx,'potion'),

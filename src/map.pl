@@ -283,13 +283,6 @@ move(X, Y) :-
         ; true
     ),
 
-    (
-        move_left(MovesLeft), MovesLeft = 8 ->
-            story2
-        ;
-            true
-    ),
-
     ( active_quest(_, 3) -> update_quest(3) ; true ),
 
     NewRow is Row + X,
@@ -365,7 +358,8 @@ move(X, Y) :-
             assertz(qcount(NewQCount)),
             showmap
         ;   true
-    ).
+    ),
+    ( MovesLeft = 8 -> story2 ; true ).
 move(_, _) :-
     encountered(State),
     battleStatus(Status),
@@ -601,7 +595,7 @@ start_map:-
     assertz(curr_tile(' . ')),
     assertz(curr_map(RandMap)),
     assertz(player_pos(PX, PY)),
-    assertz(move_left(20)), 
+    assertz(move_left(10)), 
     assertz(enemylevel(0)),
     assertz(pokeheal(0)),
     assertz(qcount(0)),
