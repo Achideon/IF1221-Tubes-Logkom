@@ -358,8 +358,8 @@ item(X,Y,Z):-
     Z = 'Super Potion', !.
 item(X,Y,Z):-
     X > 1, X>4, X=<10,
-    Y = 'potion', 
-    Z = 'potion', !.
+    Y = 'Potion', 
+    Z = 'Potion', !.
 item(X,Y,Z):-
     X > 1, X>4, X>10,X=<20,
     Y = [pokeball,-, -,-,-,-],
@@ -371,7 +371,7 @@ itemDrop:-
     write('You Acquired a '), write(ItemName), write('!!'), nl,
     insert(Item).
 useItem(Idx):-
-    bukaTas(Idx,'potion'),
+    bukaTas(Idx,'Potion'),
     activePokemon(Poke, HP, ATK, DEF, Level),
     hp(Poke, HPin),
     MaxHP is HPin + (2 * (Level - 1)),
