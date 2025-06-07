@@ -30,8 +30,8 @@ skillPokemon(quick_attack, normal, 30, none).
 skillPokemon(rock_throw, rock, 50, none).
 skillPokemon(rest, normal, 0, heal_sleep).
 skillPokemon(ice_shard, ice, 40, none). 
-skillPokemon(psychic_blast, psychic, 200, confuse).
-skillPokemon(mind_shock, psychic, 300, aoe).
+skillPokemon(psychic_blast, psychic, 25, confuse).
+skillPokemon(mind_shock, psychic, 20, aoe).
 
 % efektif(SkillType, TargetType, Modifier).
 % =================================================================

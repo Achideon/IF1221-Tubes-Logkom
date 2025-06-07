@@ -13,6 +13,7 @@
 :- dynamic(maxHP/2).
 :- dynamic(dot/3).
 :- dynamic(stunChance/1).
+:- dynamic(confuseChance/1).
 % activePokemon(Name, HP, ATK, DEF, Level)
 % enemyPokemon(Name, HP, ATK, DEF, Level)
 hitungMaxHP(Counts):-
@@ -40,6 +41,7 @@ startbattle:-
     assertz(defStatus(0, 0)),
     assertz(defStatus(0, 1)),
     assertz(stunChance(0)),
+    assertz(confuseChance(0)),
     playerTurn.
 
 endbattle :- 
@@ -49,9 +51,13 @@ endbattle :-
     calculateDOTandDEF(1),
     retractall(activePokemon(_,_,_,_,_)),
     retractall(enemyPokemon(_,_,_,_,_)),
-    retractall(dot(_,_)),
+    (
+        dot(_,_,_) -> retractall(dot(_,_,_))
+        ; true
+    ),
     retractall(defStatus(_,_)),
     retractall(stunChance(_)),
+    retractall(confuseChance(_)),
     retractall(maxEnemyHP(_)),
     retractall(maxHP(_,_)),
     retractall(activeIndex(_)),
@@ -119,7 +125,17 @@ enemyTurn:-
     lifeCheck(0, Continue),
     (
         Continue == 1 -> 
-            playerTurn
+            (
+                confuseChance(1) ->
+                retract(confuseChance(1)),
+                assertz(confuseChance(0)),
+                random(1, 6, Chance),
+                (
+                    Chance > 1 -> playerTurn
+                    ; write('Player is confused! Turn skipped!'),nl,nl, enemyTurn
+                )
+            ; playerTurn
+            )
         ; endbattle
     ).
 
@@ -142,7 +158,8 @@ stunCheck(Return):-
                 Chance > 1 -> Return is 0
                 ; Return is 1
             )
-        ; Return is 0
+        ; 
+        Return is 0
     ).
 
 lifeCheck(Player, Continue):-
@@ -161,6 +178,8 @@ lifeCheck(Player, Continue):-
             write(NameX), write(' is down!'), nl, nl,
             retractall(stunChance(_)),
             assertz(stunChance(0)),
+            retractall(confuseChance(_)),
+            assertz(confuseChance(0)),
             (
                 dot(_,_,_) -> retractall(dot(_,_,_))
                 ; true
@@ -221,6 +240,21 @@ resetStat:-
     DefX is LevelX - BaseLvl + BaseDef,
     retract(party(Idx,_,_)),
     assertz(party(Idx,[NameX, HPX, AtkX, DefX, LevelX],IdxTas)).
+
+hitAoE(Dmg, Count):-
+    \+party(Count,[_, _, _, _, _],_),!.
+
+hitAoE(Dmg, Count):-
+    activeIndex(Idx),
+    (
+        Count \== Idx ->
+            retract(party(Count,[NameX, HPX, AtkX, DefX, LevelX],IdxTas)),
+            NewHPX is HPX - Dmg,
+            assertz(party(Count,[NameX, NewHPX, AtkX, DefX, LevelX],IdxTas))
+        ; true
+    ),
+    NextPokemon is Count + 1,
+    hitAoE(Dmg, NextPokemon).
 
 damage(SPow, AtkX, DefY, ModifierTipe, Return):-
     % Damage = (PowerSkil * ATKPenyerang / DEFBertahan * 1/5 ) * ModifierTipe
@@ -475,6 +509,15 @@ poke_skill(Player, SName):-
         SEff == paralyze ->
             retract(stunChance(0)),
             assertz(stunChance(1)),
+            NewAtkY is AtkY, NewHPX is HPX
+        ;
+        SEff == confuse ->
+            retract(confuseChance(0)),
+            assertz(confuseChance(1)),
+            NewAtkY is AtkY, NewHPX is HPX
+        ;
+        SEff == aoe ->
+            hitAoE(Dmg, 1),
             NewAtkY is AtkY, NewHPX is HPX
         ;
         SEff == heal_sleep ->
