@@ -278,6 +278,8 @@ count_pokemon([[pokeball, '-', _, _, _, _, _] | Rest], Count) :-
 count_pokemon([[pokeball, _, _, _, _, _, _] | Rest], Count) :- 
     count_pokemon(Rest, RestCount),
     Count is RestCount + 1.
+count_pokemon([_ | Rest], Count) :- 
+    count_pokemon(Rest, Count).
 
 move(_, _) :-
     move_left(MovesLeft), MovesLeft = 0, !,
@@ -606,7 +608,7 @@ start_map:-
     assertz(curr_tile(' . ')),
     assertz(curr_map(RandMap)),
     assertz(player_pos(PX, PY)),
-    assertz(move_left(1)), 
+    assertz(move_left(3)), 
     assertz(enemylevel(0)),
     assertz(pokeheal(0)),
     assertz(qcount(0)),
