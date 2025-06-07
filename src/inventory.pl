@@ -69,6 +69,7 @@ heal_party :-
         MaxHP is BaseHP + (2 * (Level - 1)),
         retract(party(Slot, _, Idx)),
         assertz(party(Slot, [Name, MaxHP, ATK, DEF, Level], Idx))
+    )), nl.
 
 heal_partial :-
     inv(L),
