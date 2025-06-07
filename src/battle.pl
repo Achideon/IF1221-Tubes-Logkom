@@ -481,11 +481,6 @@ poke_skill(Player, SName):-
     nl, write(NameX), write(' menggunakan skill '), write(SName), write('!!'), nl,
     pokemon(NameY,_,TipeY,_,_,_,_,_,_,_,_),
     (
-        NameY = mewtwo -> 
-        type_string('SKILLS ARE NOT EFFECTIVE!!!'), enemyTurn, !
-        ; true
-    ),
-    (
         efektif(SType, TipeY, ModifierTipe) ->
             damage(SPow, AtkX, DefY, ModifierTipe, Dmg)
         ;
@@ -496,6 +491,11 @@ poke_skill(Player, SName):-
     write('HP '), write(NameY), write(' tersisa '), write(NewHPY), write('/'), write(MaxHPY), nl, nl,
     (
         % Checking for Effects
+            NameY = mewtwo, Seff \= none ->
+            NewAtkY is AtkY, 
+            NewHPX is HPX, 
+            type_string('HAHAHAHAHAHA, YOUR CHEAP EFFECTS ARE NO MATCH')
+        ;
         SEff == burn ->
             assertz(dot(NotPlayer, 3, 2)),
             NewAtkY is AtkY, NewHPX is HPX
