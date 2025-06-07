@@ -1,4 +1,5 @@
-:- dyanmic(endbattle_done).
+:- dynamic(bossbattle/1).
+:- dynamic(midtriggered/1).
 :- include('map.pl').
 :- include('ascii.pl').
 :- include('helpermain.pl').
@@ -6,6 +7,8 @@
 
 
 mewtwob :- 
+    retract(bossbattle(0)),
+    assertz(bossbattle(1)),
     player_name(Name),
     clear, 
     write(Name), write(' : '), type_string('Hey...'),
@@ -38,6 +41,8 @@ mewtwob :-
 
 
 mid_fight :-
+    retract(midtriggered(0)),
+    assertz(midtriggered(1)),
     player_name(Name),
     clear,
     write(Name), write(' : '), type_string('You are a strong one, I will admit that...'),
@@ -150,6 +155,7 @@ start_mewtwo_battle :-
     clear,
     showbag,
     ask_to_set_party,
+    buff_party,
     chooseActive(Continue),
     (
         Continue =:= 0 ->
@@ -158,7 +164,6 @@ start_mewtwo_battle :-
         ;
         type_string('YOU HAVE ENTERED A BATTLE WITH MEWTWO'), nl,
         type_string('GET READY CAUSE IT\'S GOING TO BE LIT!!!'), nl,
-        buff_party,
         retract(battleStatus(_)),
         assertz(battleStatus(1)),
         retractall(enemyPokemon(_, _, _, _, _)),

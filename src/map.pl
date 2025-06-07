@@ -614,5 +614,7 @@ start_map:-
     assertz(qcount(0)),
     assertz(firstenc(yes)),
     assertz(partyIdx([1])),
+    assertz(midtriggered(0)),
+    assertz(bossbattle(0)),
 
     infomap.
