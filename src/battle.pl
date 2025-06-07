@@ -165,6 +165,10 @@ stunCheck(Return):-
 lifeCheck(Player, Continue):-
     activePokemon(NameX,HPX,_,_,_),
     enemyPokemon(NameY,HPY,_,_,_),
+    (
+        NameY == mewtwo, HPY =< 100 -> mid_fight
+        ; true
+    ),
     (   
         HPX > 0, HPY > 0, Player == 1 ->
             Continue is 1,
@@ -373,7 +377,7 @@ choose_skill(Num):-
     (
         Num == 1 ->
             poke_skill(1, S1) % 1 == skill dari player ke musuh
-        ; LevelX > 9, Num == 2 ->
+        ; LevelX > 4, Num == 2 ->
             poke_skill(1, S2)
         ; write('Skill is invalid! What are you trying to access :p'), nl, nl, skill
     ).
@@ -383,17 +387,21 @@ skillList:-
     pokemon(NameX,_,_,_,_,_,_,_,_,S1,S2),
     write('1. '), write(S1), nl,
     (
-        LevelX > 9 ->
+        LevelX > 4 ->
             write('2. '), write(S2), nl
         ; true
     ).
 
 
 enemy_choose_skill:-
-    enemyPokemon(NameX,_,_,_,LevelX),
+    enemyPokemon(NameX,HPX,_,_,LevelX),
     pokemon(NameX,_,_,_,_,_,_,_,_,S1,S2),
     (
-        LevelX > 9 ->
+        NameX == mewtwo, HPX > 100 -> poke_skill(0, S1)
+        ;
+        NameX == mewtwo, HPX =< 100 -> poke_skill(0, S2)
+        ;
+        LevelX > 4 ->
             random(1, 3, Snum),
             (
                 Snum == 1 -> poke_skill(0, S1) ; poke_skill(0, S2)
@@ -493,7 +501,7 @@ poke_skill(Player, SName):-
     write('HP '), write(NameY), write(' tersisa '), write(NewHPY), write('/'), write(MaxHPY), nl, nl,
     (
         % Checking for Effects
-            NameY = mewtwo, Seff \= none ->
+        NameY = mewtwo, SEff \= none ->
             NewAtkY is AtkY, 
             NewHPX is HPX, 
             type_string('HAHAHAHAHAHA, YOUR CHEAP EFFECTS ARE NO MATCH')
