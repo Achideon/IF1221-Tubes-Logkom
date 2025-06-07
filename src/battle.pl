@@ -481,6 +481,11 @@ poke_skill(Player, SName):-
     nl, write(NameX), write(' menggunakan skill '), write(SName), write('!!'), nl,
     pokemon(NameY,_,TipeY,_,_,_,_,_,_,_,_),
     (
+        NameY = mewtwo -> 
+        type_string('SKILLS ARE NOT EFFECTIVE!!!'), enemyTurn, !
+        ; true
+    ),
+    (
         efektif(SType, TipeY, ModifierTipe) ->
             damage(SPow, AtkX, DefY, ModifierTipe, Dmg)
         ;
