@@ -205,9 +205,20 @@ moveLeft:- move(0, -1).
 moveTop:- move(-1, 0).
 moveDown:- move(1, 0).
 
+choose :-
+    inv(Inventory),
+    count_pokemon(Inventory, Count),
+    (
+        Count >= 4 ->
+            NewCount is 4
+        ;
+            NewCount is Count
+    ),
+    choosePokemon([], 0, NewCount).
+
 choosePokemon(Chosen, Max, Max) :-
     reverse(Chosen, Party),
-    retractall(partyIdx(_)),
+    retract(partyIdx(_)),
     assertz(partyIdx(Party)),
     write('Party chosen: '), write(Party), nl,
     makeParty(Party, 1), !.
@@ -595,10 +606,11 @@ start_map:-
     assertz(curr_tile(' . ')),
     assertz(curr_map(RandMap)),
     assertz(player_pos(PX, PY)),
-    assertz(move_left(10)), 
+    assertz(move_left(1)), 
     assertz(enemylevel(0)),
     assertz(pokeheal(0)),
     assertz(qcount(0)),
     assertz(firstenc(yes)),
+    assertz(partyIdx([1])),
 
     infomap.
