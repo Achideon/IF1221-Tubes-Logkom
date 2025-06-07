@@ -347,9 +347,11 @@ printStatus:-
     clear,
     activePokemon(NameX, HPX, AtkX, DefX, LevelX),
     enemyPokemon(NameY, HPY, AtkY, DefY, LevelY),
-    write('============= YOUR POKEMON =============='), nl,
+    write('============= YOUR POKEMON =============='), nl, nl,
+    ascii_pokemon(NameX), nl, nl,
     write(NameX), write(', HP = '), write(HPX), write(', ATK = '), write(AtkX), write(', DEF = '), write(DefX), nl,
-    write('============= ENEMY POKEMON =============='), nl,
+    write('============= ENEMY POKEMON =============='), nl, nl,
+    ascii_pokemon(NameY), nl, nl,
     write(NameY), write(', HP = '), write(HPY), write(', ATK = '), write(AtkY), write(', DEF = '), write(DefY), nl.
 
 attack:-

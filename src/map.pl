@@ -340,8 +340,17 @@ move(X, Y) :-
     (
         NewTile = ' H ' ->
             clear,
-            type_string('You have arrived at the PokeCenter!'), nl,
-            type_string('You can use heal here!')
+            ascii_pokecenter, sleep(3),
+            clear, 
+            ascii_professoroak, nl, sleep(1),
+            write('Professor Oak    : '), type_string('Well hello there, who might you-'),
+            sleep(1), write('.'), flush_output,
+            sleep(1), write('.'), flush_output,
+            sleep(1), write('.'), flush_output,
+            sleep(1), write('.'), nl, clear, nl,
+            ascii_digusted, sleep(1), clear,
+            write('Professor Oak    : '), type_string('why the hell are YOU here?'),
+            write('Professor Oak    : '), type_string('Ugh, just type "heal." to heal all your pokemons :/')
         ;   true
     ).
 move(_, _) :-
