@@ -269,12 +269,7 @@ count_pokemon([[pokeball, '-', _, _, _, _, _] | Rest], Count) :-
 count_pokemon([[pokeball, _, _, _, _, _, _] | Rest], Count) :- 
     count_pokemon(Rest, RestCount),
     Count is RestCount + 1.
-move(_,_) :-
-    move_left(8), !,
-    story2, fail.
-move(_, _) :-
-    move_left(1), !,
-    mewtwob, fail.
+
 move(X, Y) :-
     move_left(MovesLeft),
     player_pos(Row, Col),
@@ -363,6 +358,12 @@ move(X, Y) :-
             showmap
         ;   true
     ).
+move(_,_) :-
+    move_left(8), !,
+    story2, fail.
+move(_, _) :-
+    move_left(1), !,
+    mewtwob, fail.
 move(_, _) :-
     encountered(State),
     battleStatus(Status),
@@ -390,7 +391,7 @@ update_quest(QID) :-
 
 check_quest_completion(1, N) :- N >= 4, finish_quest(1).
 check_quest_completion(2, N) :- N >= 4, finish_quest(2).
-check_quest_completion(3, N) :- N >= 10, finish_quest(3).
+check_quest_completion(3, N) :- N >= 5, finish_quest(3).
 check_quest_completion(4, N) :- N >= 2, finish_quest(4).
 check_quest_completion(_, _).
 
@@ -399,7 +400,8 @@ finish_quest(ID) :-
     format('[QUEST COMPLETE] ~w~n', [Desc]),
     % reward system
     retractall(active_quest(_, _)),
-    retractall(quest_progress(_, _)).
+    retractall(quest_progress(_, _)),
+    itemDrop.
 
 battle:-
     (
@@ -428,9 +430,7 @@ battle:-
     assertz(battleStatus(1)), 
     retractall(enemyPokemon(_, _, _, _, _)),
     assertz(enemyPokemon(Pokemon, NewHP, NewATK, NewDEF, Pokelvl)),
-    startbattle,
-    !.
-    % pass in (NewHP, NewATK, NewDEF, Pokelvl, Pokemon)
+    startbattle,!.
 battle:-
     battleStatus(Status),
     (
@@ -455,6 +455,8 @@ catch_win:-
     ),
     insertPokemon([Pokemon,NewHP, NewATK, NewDEF, Pokelvl, 0]),
     write('You have defeated '), write(Pokemon), nl,
+    ( active_quest(_, 4) -> update_quest(4) ; true ),
+    ( active_quest(_, 2) -> update_quest(2) ; true ),
     write('SUCCESS!, you captured '), write(Pokemon), write(' [Lvl. '), write(Pokelvl), write('] !'), nl,
     curr_tile(CurrTile),
     (
@@ -465,7 +467,14 @@ catch_win:-
     ),
     retract(pokemon_tile(X, Y, Pokemon)),
     retractall(encountered(_)),
-    assertz(encountered(false)).
+    assertz(encountered(false)),
+    random(1,101, DropRateItem),
+    (
+        DropRateItem > 25 ->
+            itemDrop
+        ;
+            true
+    ).
 
 catch:-
     player_pos(X, Y),
@@ -487,6 +496,7 @@ catch:-
                 ;   NewPokeName = Pokemon
             ),
             insertPokemon([Pokemon,NewHP, NewATK, NewDEF, Pokelvl, 0]),
+            ( active_quest(_, 2) -> update_quest(2) ; true ),
             write('SUCCESS!, you captured '), write(Pokemon), write(' [Lvl. '), write(Pokelvl), write('] !'), nl
         ; 
             write('FAILED!, '), write(Pokemon), write(' ran away!'), nl

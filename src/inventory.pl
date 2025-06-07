@@ -336,6 +336,8 @@ item(X,Y):-
 itemDrop:-
     random(1, 20, Rand),
     item(Rand, Item),
+    ( active_quest(_, 1) -> update_quest(1) ; true ),
+    write('You Acquired a '), write(Item), write('!!'), nl,
     insert(Item).
 useItem(Idx):-
     bukaTas(Idx,'potion'),
