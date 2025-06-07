@@ -145,7 +145,7 @@ end_game :-
     type_string('SLASH'),
     clear, nl, nl,
     ascii_end, sleep(2),
-    quit.
+    credits.
     
 ask_to_set_party:-
     write('Set your FINAL party!'), nl,

@@ -104,11 +104,11 @@ lose :-
                     type_string('Ha Ha Ha'),
                     type_string('Do you really think We\'ll restart it for you??'),
                     type_string('TOO BAD, BYE BYE'),
-                    clear, halt
+                    clear, credits
                 ; 
                 Resp == no ->
                     clear,
-                    type_string('Exiting Game. . .'),sleep(2), halt
+                    credits
             )
         ;
         updateAfterBattle(0, 1),
