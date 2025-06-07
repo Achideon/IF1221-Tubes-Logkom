@@ -72,15 +72,15 @@ endbattle :-
     ).
 
 win:-
-    buangParty(1, 1),
+    updateAfterBattle(1, 1),
     catch_win.
 
 lose:-
-    buangParty(0, 1),
+    updateAfterBattle(0, 1),
     showmap.
 
 draw:-
-    buangParty(0,1),
+    updateAfterBattle(0,1),
     showmap.
 
 playerTurn:-

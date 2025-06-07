@@ -205,16 +205,7 @@ moveTop:- move(-1, 0).
 moveDown:- move(1, 0).
 
 
-choose :-
-    inv(Inventory),
-    count_pokemon(Inventory, Count),
-    (
-        Count >= 4 ->
-            NewCount is 4
-        ;
-            NewCount is Count
-    ),
-    choosePokemon([], 0, NewCount).
+
 
 choosePokemon(Chosen, Max, Max) :-
     reverse(Chosen, Party),
@@ -243,16 +234,19 @@ choosePokemon(Chosen, Count, Max) :-
 printParty(Count):-
     \+party(Count, [Pokemon1, _, _, _, _], _),!.
 printParty(Count):-
-    party(Count, [Pokemon1, _, _, _, _], _), Count1 is Count + 1,
-    write(Count),write('. '), write(Pokemon1), nl,
+    party(Count, [Pokemon1, HP, ATK, DEF, Level], _), Count1 is Count + 1,
+    write(Count),write('. '), write(Pokemon1), 
+    write(' HP: '), write(HP), 
+    write(' ATK: '), write(ATK), 
+    write(' DEF: '), write(DEF), 
+    write(' Level: '), write(Level), nl,
     printParty(Count1),!.
 
 chooseActive(Continue):-
     cekHidup(1, Continue), Continue is 0,!.
 chooseActive(Continue):-
-    write('Switch pokemon!'), nl,
-    write('Your current party: '), nl, 
-    printParty(1),
+    write('Choose your pokemon!'), nl,
+    infoParty,
     write('Choose the index of the pokemon to be active (1-4): '),
     read(Idx),
     switchParty(Idx, X),
@@ -428,8 +422,6 @@ battle:-
     ),
     clear,
     % retract(partyIdx(_)),
-    showbag,
-    choose,
     !, chooseActive(Continue),
     write('Entered a battle with '), write(Pokemon), write('!'),
     retract(battleStatus(_)),

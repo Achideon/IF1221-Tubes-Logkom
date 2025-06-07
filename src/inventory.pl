@@ -114,11 +114,6 @@ elmt([H|T],Count,Idx,Res):-
 bukaTas(Idx,Res):-
     Count is 1, inv(L),
     elmt(L,Count,Idx,Res).
-switch(Idxpoke,Idxtas):- %belum selesai
-    party(Idxpoke,X),
-    bukaTas(Idxtas,[pokeball|Poke]),
-    retract(party(Idxpoke,X)),
-    assertz(party(Idxpoke,Poke)).
 
 
 printTas:-
@@ -275,30 +270,28 @@ naikLevel([Name, HP, ATK, DEF, Level],Exp,[Name, NewHP, NewATK, NewDEF, NewLevel
     NewATK is ATK + 1,
     NewDEF is DEF + 1,
     NewExp is Exp + ExpPlus - ExpNeeded,!.
-buangParty(Win,Count):-
+updateAfterBattle(Win,Count):-
     Win is 0,
     \+party(Count,[Name, HP, ATK, DEF, Level],Idx1),!.
-buangParty(Win,Count):-
+updateAfterBattle(Win,Count):-
     Win is 0,
     party(Count,[Name, HP, ATK, DEF, Level],Idx1),
     bukaTas(Idx1,[pokeball,_, _, _, _, _,Exp]),
     updatepokemon([Name, HP, ATK, DEF, Level,Exp],Idx1),
-    retract(party(Count,Poke1,Idx1)), 
     Count1 is Count + 1,
-    buangParty(Win,Count1),!.
-buangParty(Win,Count):-
+    updateAfterBattle(Win,Count1),!.
+updateAfterBattle(Win,Count):-
     Win is 1,
     \+party(Count,[Name, HP, ATK, DEF, Level],Idx1),!.
-buangParty(Win,Count):-
+updateAfterBattle(Win,Count):-
     Win is 1,
     party(Count,Poke1,Idx1),
     bukaTas(Idx1,[pokeball,Name, HP, ATK, DEF, Level,Exp]),
     NewExp is Exp,
     naikLevel(Poke1,NewExp,NewPoke1),
     updatepokemon(NewPoke1,Idx1),
-    retract(party(Count,Poke1,Idx1)),
     Count1 is Count + 1,
-    buangParty(Win,Count1),!.
+    updateAfterBattle(Win,Count1),!.
     
 switchParty(Idx,Success):-
     cekHidup(1,Continue), Continue is 0,Success is 2,!.
@@ -387,3 +380,37 @@ cekHidup(Count,Continue):-
     party(Count,[_, HP, _, _, _],_),
     HP =< 0,Count1 is Count + 1,
     cekHidup(Count1,Continue),!.
+
+setParty(Idxpoke,Idxtas):-
+    \+party(Idxpoke,X,Z),
+    bukaTas(Idxtas,[pokeball,-, _, _, _, _,_]),write('This pokeball is empty!'), nl, !.
+setParty(Idxpoke,Idxtas):-
+    party(Idxpoke,X,Z),
+    bukaTas(Idxtas,[pokeball,-, _, _, _, _,_]),write('This pokeball is empty!'), nl, !.
+setParty(1,Idxtas):-
+    \+party(1,_,_),
+    bukaTas(Idxtas,[pokeball,Name, HP, ATK, DEF, Level,Exp]),
+    assertz(party(1,[Name, HP, ATK, DEF, Level],Idxtas)),!.
+setParty(1,Idxtas):-
+    party(1,_,_),
+    bukaTas(Idxtas,[pokeball,Name, HP, ATK, DEF, Level,Exp]),
+    retract(party(1,_,_)),
+    assertz(party(1,[Name, HP, ATK, DEF, Level],Idxtas)),!.
+setParty(Idxpoke,Idxtas):-
+    Idxpoke1 is Idxpoke - 1,
+    \+party(Idxpoke1,_,_),write('Set your party from 1-4 sequentially, '), write(Idxpoke1),write(' can\'t be empty'), nl, !.
+setParty(Idxpoke,Idxtas):-
+    party(_,_,Idxtas),
+    write('This pokemon is already being used in party'), nl, !.
+setParty(Idxpoke,Idxtas):-
+    \+party(Idxpoke,_,_),
+    bukaTas(Idxtas,[pokeball,Name, HP, ATK, DEF, Level,Exp]),
+    assertz(party(Idxpoke,[Name, HP, ATK, DEF, Level],Idxtas)),!.
+setParty(Idxpoke,Idxtas):-
+    party(Idxpoke,_,_),
+    bukaTas(Idxtas,[pokeball,Name, HP, ATK, DEF, Level,Exp]),
+    retract(party(Idxpoke,_,_)),
+    assertz(party(Idxpoke,[Name, HP, ATK, DEF, Level],Idxtas)),!.
+infoParty:-
+    write('Your current party: '), nl, 
+    printParty(1),!.
