@@ -373,7 +373,7 @@ useItem(Idx):-
     NewHP is min(TempHP, MaxHP),
     retract(activePokemon(Poke, HP, ATK, DEF, Level)),
     assertz(activePokemon(Poke, NewHP, ATK, DEF, Level)),
-    del(Idx),!.
+    del(Idx),write('Succesfully healed '),write(Poke),write('!'),!.
 useItem(Idx):-
     bukaTas(Idx,'Super Potion'),
     activePokemon(Poke, HP, ATK, DEF, Level),
@@ -383,7 +383,7 @@ useItem(Idx):-
     NewHP is min(TempHP, MaxHP),
     retract(activePokemon(Poke, HP, ATK, DEF, Level)),
     assertz(activePokemon(Poke, NewHP, ATK, DEF, Level)),
-    del(Idx),!.
+    del(Idx),write('Succesfully healed '),write(Poke),write('!'),!.
 useItem(Idx):-
     bukaTas(Idx,'Hyper Potion'),
     activePokemon(Poke, HP, ATK, DEF, Level),
@@ -392,10 +392,11 @@ useItem(Idx):-
     NewHP is  MaxHP,
     retract(activePokemon(Poke, HP, ATK, DEF, Level)),
     assertz(activePokemon(Poke, NewHP, ATK, DEF, Level)),
-    del(Idx),!.
+    del(Idx),
+    write('Succesfully healed '),write(Poke),write('!'),!.
 useItem(Idx):-
     bukaTas(Idx,Nope),
-    write('You can\'t use that item!'),  nl, !.
+    write('You can\'t use that item!'), nl,write('You skipped a turn'), nl, !.
 cekHidup(1,Continue):-
     \+party(1,[_, HP, _, _, _],_),Continue is 1,!.
 cekHidup(Count,Continue):-
@@ -441,3 +442,9 @@ setParty(Idxpoke,Idxtas):-
 infoParty:-
     write('Your current party: '), nl, 
     printParty(1),!.
+item:-
+    showbag,
+    write('You can only use potion, super potion, and hyper potion'), nl,
+    write('Choose an item to use (index): '),
+    read(Idx),
+    useItem(Idx), !.

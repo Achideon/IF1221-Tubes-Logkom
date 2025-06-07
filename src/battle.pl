@@ -73,7 +73,8 @@ endbattle :-
 
 win:-
     updateAfterBattle(1, 1),
-    catch_win.
+    catch_win,
+    itemDrop.
 
 lose:-
     updateAfterBattle(0, 1),
@@ -84,8 +85,8 @@ draw:-
     showmap.
 
 playerTurn:-
-    write('Make your move!'), nl, write('- Attack'), nl, write('- Defend'), nl,
-    write('- Skill'), nl,
+    write('Make your move!'), nl, write('- attack.'), nl, write('- defend.'), nl,
+    write('- skill.'), nl,write('- item.'), nl, nl,
     write('Your move: '), read(Input),
     moveValidity(Input, CorrectedInput),
     write('.'), sleep(0.2), write('.'), sleep(0.2), write('.'), sleep(0.2), nl,
@@ -143,7 +144,7 @@ enemyTurn:-
 
 moveValidity(Input, NewInput):-
     (
-        Input \== attack, Input \== defend, Input \== skill ->
+        Input \== attack, Input \== defend, Input \== skill,Input \== item ->
             write('This move doesn\'t exist! Please pick another move'), nl,
             write('Your move: '), read(AnotherInput),
             moveValidity(AnotherInput, NewInput)
