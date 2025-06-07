@@ -1,21 +1,21 @@
+# Tubes IF1221 logika komputasional
+> Prolog Pokémon Game
 
-Prolog Pokémon Tile Game
 Turn-based grid Pokémon game built entirely in Prolog.
 
 A console-based Pokémon game developed using Prolog as part of the IF1221 Logika Komputasional course. It features a tile-based map, party management, battle mechanics, quests, evolution system, and inventory handling — all using logical programming concepts.
 
-Installing / Getting started
+## Installing / Getting started
 To get the game running:
 
+```shell
 git clone https://github.com/GAIB22/praktikum-if1221-logika-komputasional-quadruplebaka.git
-cd praktikum-if1221-logika-komputasional-quadruplebaka/
+cd praktikum-if1221-logika-komputasional-quadruplebaka/src/
 gprolog --consult main.pl
-You’ll enter an interactive Prolog shell. From there, you can run:
+```
+The game will automatically started
 
-start.
-to begin the game.
-
-Initial Configuration
+## Initial Configuration
 Ensure the following are available:
 
 GNU Prolog installed (tested with gprolog)
@@ -24,29 +24,32 @@ All .pl files (main.pl, map.pl, facts.pl, etc.) are present in the same director
 
 No additional packages or external dependencies needed
 
-Developing
+## Developing
 To start modifying or extending the game:
 
+```shell
 git clone https://github.com/GAIB22/praktikum-if1221-logika-komputasional-quadruplebaka.git
-cd praktikum-if1221-logika-komputasional-quadruplebaka/
+cd praktikum-if1221-logika-komputasional-quadruplebaka/src/
+```
 Open and modify the .pl files with any text editor, then reload in the Prolog shell using:
 
 [main].
-Building
+## Building
 This is a logic-based project; there is no separate build pipeline.
 
 To "build" (i.e., compile and run):
-
+```shell
 gprolog --consult main.pl
+```
 This loads the Prolog source code into the interactive shell.
 
-Deploying / Publishing
+## Deploying / Publishing
 To share or deploy the project:
 
 zip -r prolog-pokemon-game.zip *
 This creates a distributable zip of all relevant source files. You may also push it to GitHub or any version control host.
 
-Features
+## Features
 Tile-based 8x8 map with randomized Pokémon spawns
 
 Grass tiles that may hide Pokémon encounters
@@ -65,36 +68,12 @@ Quests and random item drops
 
 Healing via PokéCenter or items
 
-Configuration
-All logic and balance parameters can be configured inside the .pl source files.
-
-start.
-Type: Atom
-Default: start
-Starts the game loop from the main menu.
-
-move(Direction).
-Type: Atom
-Values: up, down, left, right
-Moves the player character in the tile grid.
-
-Example:
-
-scss
-Copy
-Edit
-move(up).
-catch.
-Type: Atom
-Default: catch
-Attempts to catch a Pokémon if an encounter is active.
-
-Contributing
+## Contributing
 If you'd like to contribute, please fork the repository and use a feature branch. Pull requests are warmly welcome.
 
 Follow standard Prolog conventions and include comments on new logic where applicable. For major changes, consider opening an issue first to discuss direction and scope.
 
-Links
+## Links
 Project homepage: https://github.com/GAIB22/praktikum-if1221-logika-komputasional-quadruplebaka/
 
 Repository: https://github.com/GAIB22/praktikum-if1221-logika-komputasional-quadruplebaka/
@@ -103,10 +82,10 @@ Issue tracker: https://github.com/GAIB22/praktikum-if1221-logika-komputasional-q
 
 For sensitive bugs (e.g., game-breaking or logic errors), please contact the team directly.
 
-Licensing
+## Licensing
 The code in this project is licensed under the MIT license. See the LICENSE file for details.
 
-hmm what is this...
+## hmm what is this...
 
 [Intro: Hatsune Miku]
 Anata no kokoro wo bakkyunkyun!!
