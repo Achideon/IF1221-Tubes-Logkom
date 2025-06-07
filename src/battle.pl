@@ -104,7 +104,7 @@ lose :-
                     type_string('Ha Ha Ha'),
                     type_string('Do you really think We\'ll restart it for you??'),
                     type_string('TOO BAD, BYE BYE'),
-                    clear, halt.
+                    clear, halt
                 ; 
                 Resp == no ->
                     clear,
