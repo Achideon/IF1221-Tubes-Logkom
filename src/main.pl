@@ -51,6 +51,8 @@ help :-
     write(' |               # moveRight.              |'), nl,
     write(' |               # moveTop.                |'), nl,
     write(' |               # moveDown.               |'), nl,
+    write(' |               # setparty.               |'), nl,
+    write(' |               # infoparty.              |'), nl,
     write(' |               # battle.                 |'), nl,
     write(' |               # run.                    |'), nl,
     write(' |               # catch.                  |'), nl,
