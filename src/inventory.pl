@@ -360,8 +360,8 @@ item(X,Y,Z):-
     Z = 'Super Potion', !.
 item(X,Y,Z):-
     X > 1, X>4, X=<10,
-    Y = 'potion', 
-    Z = 'potion', !.
+    Y = 'Potion', 
+    Z = 'Potion', !.
 item(X,Y,Z):-
     X > 1, X>4, X>10,X=<20,
     Y = [pokeball,-, -,-,-,-],
@@ -373,7 +373,7 @@ itemDrop:-
     write('You Acquired a '), write(ItemName), write('!!'), nl,
     insert(Item).
 useItem(Idx):-
-    bukaTas(Idx,'potion'),
+    bukaTas(Idx,'Potion'),
     activePokemon(Poke, HP, ATK, DEF, Level),
     hp(Poke, HPin),
     MaxHP is HPin + (2 * (Level - 1)),
@@ -417,36 +417,51 @@ cekHidup(Count,Continue):-
     HP =< 0,Count1 is Count + 1,
     cekHidup(Count1,Continue),!.
 
+setparty:-
+    showbag,
+    write('Set pokemon as you party member'), nl,
+    write('Type setParty(<Party Index>, <Bag Index>)'), nl.
+
 setParty(Idxpoke,Idxtas):-
     \+party(Idxpoke,X,Z),
-    bukaTas(Idxtas,[pokeball,-, _, _, _, _,_]),write('This pokeball is empty!'), nl, !.
+    bukaTas(Idxtas,[pokeball,-, _, _, _, _,_]),write('This pokeball is empty!'), nl, !,
+    infoParty.
 setParty(Idxpoke,Idxtas):-
     party(Idxpoke,X,Z),
-    bukaTas(Idxtas,[pokeball,-, _, _, _, _,_]),write('This pokeball is empty!'), nl, !.
+    bukaTas(Idxtas,[pokeball,-, _, _, _, _,_]),write('This pokeball is empty!'), nl, !,
+    infoParty.
 setParty(1,Idxtas):-
     \+party(1,_,_),
     bukaTas(Idxtas,[pokeball,Name, HP, ATK, DEF, Level,Exp]),
-    assertz(party(1,[Name, HP, ATK, DEF, Level],Idxtas)),!.
+    assertz(party(1,[Name, HP, ATK, DEF, Level],Idxtas)),!,
+    infoParty.
 setParty(1,Idxtas):-
     party(1,_,_),
     bukaTas(Idxtas,[pokeball,Name, HP, ATK, DEF, Level,Exp]),
     retract(party(1,_,_)),
-    assertz(party(1,[Name, HP, ATK, DEF, Level],Idxtas)),!.
+    assertz(party(1,[Name, HP, ATK, DEF, Level],Idxtas)),!,
+    infoParty.
 setParty(Idxpoke,Idxtas):-
     Idxpoke1 is Idxpoke - 1,
-    \+party(Idxpoke1,_,_),write('Set your party from 1-4 sequentially, '), write(Idxpoke1),write(' can\'t be empty'), nl, !.
+    \+party(Idxpoke1,_,_),write('Set your party from 1-4 sequentially, '), write(Idxpoke1),write(' can\'t be empty'), nl, !, 
+    infoParty.
 setParty(Idxpoke,Idxtas):-
     party(_,_,Idxtas),
-    write('This pokemon is already being used in party'), nl, !.
+    write('This pokemon is already being used in party'), nl, !,
+    infoParty.
 setParty(Idxpoke,Idxtas):-
     \+party(Idxpoke,_,_),
     bukaTas(Idxtas,[pokeball,Name, HP, ATK, DEF, Level,Exp]),
-    assertz(party(Idxpoke,[Name, HP, ATK, DEF, Level],Idxtas)),!.
+    assertz(party(Idxpoke,[Name, HP, ATK, DEF, Level],Idxtas)),!,
+    infoParty.
 setParty(Idxpoke,Idxtas):-
     party(Idxpoke,_,_),
     bukaTas(Idxtas,[pokeball,Name, HP, ATK, DEF, Level,Exp]),
     retract(party(Idxpoke,_,_)),
-    assertz(party(Idxpoke,[Name, HP, ATK, DEF, Level],Idxtas)),!.
+    assertz(party(Idxpoke,[Name, HP, ATK, DEF, Level],Idxtas)),!,
+    infoParty.
+infoparty:-
+    infoParty.
 infoParty:-
     write('Your current party: '), nl, 
     printParty(1),!.

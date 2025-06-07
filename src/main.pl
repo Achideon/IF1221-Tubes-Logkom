@@ -45,6 +45,8 @@ help :-
     write('- start_game.'), nl,
     write('- showmap.'), nl,
     write('- showbag'), nl,
+    write('- setparty'), nl,
+    write('- infoparty'), nl,
     write('- moveLeft. / moveRight. / moveTop. / moveDown.'), nl,
     write('- help.'), nl,
     write('- quit.'), nl.
