@@ -316,8 +316,10 @@ updateAfterBattle(Win,Count):-
     party(Count,Poke1,Idx1),
     bukaTas(Idx1,[pokeball,Name, HP, ATK, DEF, Level,Exp]),
     NewExp is Exp,
-    naikLevel(Poke1,NewExp,NewPoke1),
-    updatepokemon(NewPoke1,Idx1),
+    naikLevel(Poke1,NewExp,[NewName, NewHP, NewATK, NewDEF, NewLevel,NewExp2]),
+    updatepokemon([NewName, NewHP, NewATK, NewDEF, NewLevel,NewExp2],Idx1),
+    retract(party(Count,_,Idx1)),
+    assertz(party(Count,[NewName, NewHP, NewATK, NewDEF, NewLevel],Idx1)),
     Count1 is Count + 1,
     updateAfterBattle(Win,Count1),!.
     
