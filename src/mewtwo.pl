@@ -23,7 +23,7 @@ mewtwob :-
     clear,
     nl,
     type_string('Unknown Pokemon appeared!'),
-    ascii_mewtwo,
+    ascii_pokemon(mewtwo),
     write(Name), write(' : '), type_string('YOU...'),
     write(Name), write(' : '), type_string('ITS YOU!!!!!!!'), 
     write(Name), write(' : '), type_string('You...'),
@@ -141,12 +141,15 @@ end_game :-
     ascii_end, sleep(2),
     clear.
     
+ask_to_set_party:-
+    write('Set your FINAL party!'), nl,
+    retractall(party(_, _, _)),
+    choose.
 
 start_mewtwo_battle :- 
     clear,
     showbag,
-    choose,
-    !,
+    ask_to_set_party,
     chooseActive(Continue),
     (
         Continue =:= 0 ->
@@ -163,7 +166,6 @@ start_mewtwo_battle :-
         startbattle,
         !
     ).
-
 
 buff_party :-
     buff_pokemon(1),
