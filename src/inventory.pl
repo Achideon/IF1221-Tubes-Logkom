@@ -51,10 +51,30 @@ del(Idx):-
     retract(inv(L)),
     assertz(inv(X)).
 
+heal_party_partial :-
+    forall(party(Slot, _, Idx), (
+        bukaTas(Idx, [pokeball, Name, HP, ATK, DEF, Level, _]),
+        hp(Name, BaseHP),
+        MaxHP is BaseHP + (2 * (Level - 1)),
+        TempHP is HP + round(0.2 * MaxHP),
+        NewHP is min(TempHP, MaxHP),
+        retract(party(Slot, _, Idx)),
+        assertz(party(Slot, [Name, NewHP, ATK, DEF, Level], Idx))
+    )), nl.
+
+heal_party :-
+    forall(party(Slot, _, Idx), (
+        bukaTas(Idx, [pokeball, Name, HP, ATK, DEF, Level, _]),
+        hp(Name, BaseHP),
+        MaxHP is BaseHP + (2 * (Level - 1)),
+        retract(party(Slot, _, Idx)),
+        assertz(party(Slot, [Name, MaxHP, ATK, DEF, Level], Idx))
+
 heal_partial :-
     inv(L),
     player_pos(X, Y),
     heal_all(L, partial, LHealed, 0),
+    heal_party_partial,
     retract(inv(L)),
     assertz(inv(LHealed)),
     write('All Pokemon healed by 20% of their max HP.'), nl.
@@ -66,7 +86,8 @@ heal:-
     pokeheal(Healamount),
     ( 
         Tile = ' H ' ->
-            Mode = full
+            Mode = full,
+            heal_party
         ;   
             write('You can\'t heal outside the PokeCenter!'),
             fail
@@ -91,7 +112,7 @@ heal_all([], _, [], _).
 heal_all([[pokeball,-, HP, ATK, DEF, Level,Exp] | Rest], Mode, [[pokeball,-, NewHP, ATK, DEF, Level,Exp]| RestHealed], X) :-
     heal_all(Rest, Mode, RestHealed, X).
 heal_all([[pokeball,Name, HP, ATK, DEF, Level,Exp] | Rest], Mode, [[pokeball,Name, NewHP, ATK, DEF, Level,Exp]| RestHealed], X) :-
-    hp(Poke, HPin),
+    hp(Name, HPin),
     MaxHP is HPin + (2 * (Level - 1)),
     ( 
         Mode = full ->
