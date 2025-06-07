@@ -72,9 +72,14 @@ endbattle :-
     ).
 
 win:-
-    updateAfterBattle(1, 1),
-    catch_win,
-    itemDrop.
+    bossbattle(Last),
+    (
+        Last == 1 -> end_game
+        ;
+        updateAfterBattle(1, 1),
+        catch_win,
+        itemDrop
+    ).
 
 lose:-
     updateAfterBattle(0, 1),
@@ -168,8 +173,9 @@ stunCheck(Return):-
 lifeCheck(Player, Continue):-
     activePokemon(NameX,HPX,_,_,_),
     enemyPokemon(NameY,HPY,_,_,_),
+    midtriggered(Mid),
     (
-        NameY == mewtwo, HPY =< 100 -> mid_fight
+        NameY == mewtwo, HPY =< 100, Mid = 0 -> mid_fight
         ; true
     ),
     (   
