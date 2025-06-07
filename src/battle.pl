@@ -239,7 +239,8 @@ updateParty:-
 
 resetStat:-
     activeIndex(Idx),
-    activePokemon(NameX, HPX, _, _, LevelX),
+    retract(activePokemon(NameX, HPX, AtkX, DefX, LevelX)),
+    assertz(activePokemon(NameX, 0, AtkX, DefX, LevelX)),
     pokemon(NameX,_,_,BaseLvl,_,BaseAtk,BaseDef,_,_,_,_),
     party(Idx,_,IdxTas),
     AtkX is LevelX - BaseLvl + BaseAtk,
@@ -479,13 +480,16 @@ poke_skill(Player, SName):-
             activePokemon(NameX, HPX, AtkX, DefX, LevelX),
             enemyPokemon(NameY, HPY, AtkY, DefY, LevelY),
             NotPlayer = 0,
+            activeIndex(Idx),
+            maxHP(Idx,MaxHPX),
             maxEnemyHP(MaxHPY)
         ; 
             activePokemon(NameY, HPY, AtkY, DefY, LevelY),
             enemyPokemon(NameX, HPX, AtkX, DefX, LevelX),
             NotPlayer = 1,
             activeIndex(Idx),
-            maxHP(Idx,MaxHPY)
+            maxHP(Idx,MaxHPY),
+            maxEnemyHP(MaxHPX)
     ),
 
     skillPokemon(SName, SType, SPow, SEff),
@@ -538,7 +542,7 @@ poke_skill(Player, SName):-
         ;
         SEff == heal_sleep ->
             NewAtkY is AtkY,
-            NewHPX is HPX * 140 / 100
+            NewHPX is HPX + 40 / 100 * MaxHPX
         ; NewAtkY is AtkY, NewHPX is HPX
     ),
     (
