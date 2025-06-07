@@ -239,13 +239,14 @@ updateParty:-
 
 resetStat:-
     activeIndex(Idx),
-    activePokemon(NameX, HPX, _, _, LevelX),
+    retract(activePokemon(NameX, HPX, AtkX, DefX, LevelX)),
+    assertz(activePokemon(NameX, 0, AtkX, DefX, LevelX)),
     pokemon(NameX,_,_,BaseLvl,_,BaseAtk,BaseDef,_,_,_,_),
     party(Idx,_,IdxTas),
     AtkX is LevelX - BaseLvl + BaseAtk,
     DefX is LevelX - BaseLvl + BaseDef,
     retract(party(Idx,_,_)),
-    assertz(party(Idx,[NameX, HPX, AtkX, DefX, LevelX],IdxTas)).
+    assertz(party(Idx,[NameX, 0, AtkX, DefX, LevelX],IdxTas)).
 
 hitAoE(Dmg, Count):-
     \+party(Count,[_, _, _, _, _],_),!.
