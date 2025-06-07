@@ -146,7 +146,6 @@ printTas:-
     print_rows_with_index(List, 1, ColWidth),
     print_table_border(ColWidth).
 
-% Calculate length of the longest atom in the list
 longest_atom_length([], 0).
 longest_atom_length([[pokeball,H|T1]|T], MaxLen) :-
     atom_length(H, Len),
@@ -158,7 +157,6 @@ longest_atom_length([H|T], MaxLen) :-
     longest_atom_length(T, TempMax),
     MaxLen is max(Len, TempMax),!.
 
-% Print table header
 print_table_header(ColWidth) :-
     print_table_border(ColWidth),
     write('| Index | '),
@@ -166,29 +164,33 @@ print_table_header(ColWidth) :-
     write('|'), nl,
     print_table_border(ColWidth).
 
-% Print table border
 print_table_border(ColWidth) :-
     write('+-------+'),
     write_dashes(ColWidth),
     write('+'), nl.
 
-% Print each row with index
 print_rows_with_index([], _, _).
 print_rows_with_index([H|T], Index, ColWidth) :-
+    Index < 10, 
     write('|   '), write(Index), write('   | '),
+    write_padded(H, ColWidth),
+    write('|'), nl,
+    NextIndex is Index + 1,
+    print_rows_with_index(T, NextIndex, ColWidth),!.
+print_rows_with_index([H|T], Index, ColWidth) :-
+    Index >= 10, 
+    write('|  '), write(Index), write('   | '),
     write_padded(H, ColWidth),
     write('|'), nl,
     NextIndex is Index + 1,
     print_rows_with_index(T, NextIndex, ColWidth).
 
-% Write dashes for border
 write_dashes(0).
 write_dashes(N) :-
     write('-'),
     N1 is N - 1,
     write_dashes(N1).
 
-% Pad atom to fit column width
 write_padded([pokeball,-|T], Width) :-
     atom_length(pokeball, Len),
     write(pokeball),
@@ -205,7 +207,6 @@ write_padded(Atom, Width) :-
     Spaces is Width - Len,
     write_spaces(Spaces),!.
 
-% Write N spaces
 write_spaces(0).
 write_spaces(N) :-
     N > 0,
