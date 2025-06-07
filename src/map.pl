@@ -608,7 +608,7 @@ start_map:-
     assertz(curr_tile(' . ')),
     assertz(curr_map(RandMap)),
     assertz(player_pos(PX, PY)),
-    assertz(move_left(3)), 
+    assertz(move_left(20)), 
     assertz(enemylevel(0)),
     assertz(pokeheal(0)),
     assertz(qcount(0)),

@@ -159,31 +159,36 @@ longest_atom_length([H|T], MaxLen) :-
 
 print_table_header(ColWidth) :-
     print_table_border(ColWidth),
-    write('| Index | '),
+    write('| Index |'),
     write_padded('Item', ColWidth),
-    write('|'), nl,
+    write('| Level |'), nl,
     print_table_border(ColWidth).
 
 print_table_border(ColWidth) :-
     write('+-------+'),
     write_dashes(ColWidth),
-    write('+'), nl.
+    write('+-------+'), nl.
 
 print_rows_with_index([], _, _).
 print_rows_with_index([H|T], Index, ColWidth) :-
     Index < 10, 
     write('|   '), write(Index), write('   | '),
+    get_level_from_item(H, Level),
     write_padded(H, ColWidth),
-    write('|'), nl,
+    format('|  ~w   |~n', [Level]),
     NextIndex is Index + 1,
     print_rows_with_index(T, NextIndex, ColWidth),!.
 print_rows_with_index([H|T], Index, ColWidth) :-
     Index >= 10, 
     write('|  '), write(Index), write('   | '),
+    get_level_from_item(H, Level),
     write_padded(H, ColWidth),
-    write('|'), nl,
+    format('|  ~w   |~n', [Level]),
     NextIndex is Index + 1,
     print_rows_with_index(T, NextIndex, ColWidth).
+
+get_level_from_item([pokeball, _, _, _, _, Level, _], Level) :- !.
+get_level_from_item(_, '-') :- !.  
 
 write_dashes(0).
 write_dashes(N) :-
