@@ -225,10 +225,12 @@ choosePokemon(Chosen, Max, Max) :-
 
 choosePokemon(Chosen, Count, Max) :-
     Next is Count + 1,
+    inv(Inventory),
+    count_pokemon(Inventory, PokeCount),
     write('Choose the index of the '), write(Next), write('th pokemon to enter party (1-40): '),
     read(Idx),
     (
-        integer(Idx), Idx >= 1, Idx =< 40 ->
+        integer(Idx), Idx >= 1, Idx =< PokeCount ->
             ( 
             check_dupe_index(Idx, Chosen, true) ->
             write('Duplicate index, choose another.'), nl,
@@ -238,7 +240,7 @@ choosePokemon(Chosen, Count, Max) :-
             )
         ;
         write('Invalid input. Enter an integer between 1 and 40.'), nl,
-        choosePokemon(Chosen, Count)
+        choosePokemon(Chosen, Count, Max)
     ).
 printParty(Count):-
     \+party(Count, [Pokemon1, _, _, _, _], _),!.
